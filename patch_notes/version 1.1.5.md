@@ -32,6 +32,8 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 - Dying prints out game over, but obviously you revive, I guess that was from the first step where dying eradicated the adventurer (yeah very hardcore). So it will be replaced
 - Dragged back n steps will now be "Your spirit wandered back N steps and found a safe revival space there" (Still with flavor comments to poke fun at you).
 - Mana passive return only in fights... will make it so continuing deeper and passive encounters makes the passive mana return work too.
-- Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned.
+- Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned. Also, exp shows what's left by showing what number of exp% you are at now... needs to be 100 - current exp :v
+  - New EXP formula (locked in!): (35 + depth) // level + min(35, enemy difficulty * 0.75)%. Early levels come fast (about 3 fights at level 1), then it settles to about 10~15 fights a level for the rest of the game, and big enemies (Dragon, Cathulu... and yes, Death) cap at +35% so nobody farms 44 levels off a single kill. Intelligence's +1% per point and -Magic's -15% stay on top as multipliers.
 - Adventurer damage... I think it needs another tackling or thought.
 - Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think an enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf.
+
