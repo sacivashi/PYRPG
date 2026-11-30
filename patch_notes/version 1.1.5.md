@@ -20,10 +20,18 @@ Let's make a hasty start and mess things up a little.
 
 ## Incoming:
 
-Let's have a real chat, allot of mechanics in the game still don't like to make sense.
+Let's have a real chat, allot of mechanics in the game still don't like to make sense or need a change for the better.
+
 ### Examples: 
 
-- Choosing to return to town and failing keeps you at the same depth you ar at. While the game literally says you have lost the way... And get attacked.
+- Choosing to return to town and failing keeps you at the same depth you ar at. While the game literally says you have lost the way... And get attacked.. going a step or two back make sense more towards "You make a dash back to the town's safety, as you do an enemy blocks your path back, it's a x!"
+- Returning to town at earlier stages and still getting lost, is like... what, bro, it's right there! so I think a little return to town bump up is in place: min(75,max(5,75 - depth))% + 8% on each fail
 - Cooks give no benefits when you are full HP while it was a little intended it's quite a waste of output lines, I think them selling healing food(s) can make sense too since being able to get outside healing except from town shop and at times wandering merchants will be nice.
 - Fast travel, that is quite a big one, first off, you might come to fast travel's....steed? With lacking amount of gold from the maximum depth you reached (let's say you reached 20~ and it costs 40, you have 25 gold, it only tells you depth 1 costs 2, 20 costs 40). the problem is... Okay with my gold which depth can I go to? I am no mathematician!
-- More fast travel shenanigans, Okay let's say you travel the depth you reached, you can instantly go deeper... Feels like a cheat really, and in the first place how does the steed even know what depth you reached??? Lol. Might bump down to max(1,depth_reached - 5), or make it go to a jump of depth fives (5,10,15,....) and your dungeon scouting gives them knowledge(?) :D
+- More fast travel shenanigans, Okay let's say you travel the depth you reached, you can instantly go deeper... Feels like a cheat really, and in the first place how does the steed even know what depth you reached??? Lol. Might bump down to max(1,depth_reached - 5), or make it go to a jump of depth fives (5,10,15,....) and your dungeon scouting gives them knowledge(?), or fast travel becomes a two way thing somehow? I will need to think about that
+- Dying prints out game over, but obviously you revive, I guess that was from the first step where dying eradicated the adventurer (yeah very hardcore). So it will be replaced
+- Dragged back n steps will now be "Your spirit wandered back N steps and found a safe revival space there" (Still with flavor comments to poke fun at you).
+- Mana passive return only in fights... will make it so continuing deeper and passive encounters makes the passive mana return work too.
+- Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned.
+- Adventurer damage... I think it needs another tackling or thought.
+- Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think an enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf.
