@@ -20,7 +20,7 @@ Let's make a hasty start and mess things up a little.
 
 ## Incoming:
 
-Let's have a real chat, allot of mechanics in the game still don't like to make sense or need a change for the better.
+Let's have a real chat, allot of mechanics in the game still don't like to make sense or need a change for the better. So examples and the brain storming is initiated!
 
 ### Examples: 
 
@@ -32,8 +32,16 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 - Dying prints out game over, but obviously you revive, I guess that was from the first step where dying eradicated the adventurer (yeah very hardcore). So it will be replaced
 - Dragged back n steps will now be "Your spirit wandered back N steps and found a safe revival space there" (Still with flavor comments to poke fun at you).
 - Mana passive return only in fights... will make it so continuing deeper and passive encounters makes the passive mana return work too.
-- Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned. Also, exp shows what's left by showing what number of exp% you are at now... needs to be 100 - current exp :v
+- Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned. Also, exp shows what's left by showing what number of exp% you are at now... needs to be 100 - current exp :v. Also probably lose less exp on death.
   - New EXP formula (locked in!): (35 + depth) // level + min(35, enemy difficulty * 0.75)%. Early levels come fast (about 3 fights at level 1), then it settles to about 10~15 fights a level for the rest of the game, and big enemies (Dragon, Cathulu... and yes, Death) cap at +35% so nobody farms 44 levels off a single kill. Intelligence's +1% per point and -Magic's -15% stay on top as multipliers.
 - Adventurer damage... I think it needs another tackling or thought.
-- Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think an enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf.
+- Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think an enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really)
+- I thought about some more fun events to tackle.
 
+## more events:
+
+- A random young traveler challenges you to a race... and things happen! (stat check at most)
+- A random area that seems super safe to be resting at, 100% resting chance but restoration value can be between 15% of max hp, 30% of max HP or a whopping.... 100% HP (same to mana)! yipee!
+- Trainers... should I say more?
+- You forsee an enemy from afar, and get a chance to surprise attack or sneak past! (stat checks as well).
+- You find a hidden trap door with stairs leading to the unknown, could skip a couple of depth... or be a basement to something evil!
