@@ -37,11 +37,14 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 - Adventurer damage... I think it needs another tackling or thought.
 - Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think an enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really)
 - I thought about some more fun events to tackle.
+- Some more enemies!
+- Healing and other consumables with special passives.
 
 ## more events:
 
 - A random young traveler challenges you to a race... and things happen! (stat check at most)
-- A random area that seems super safe to be resting at, 100% resting chance but restoration value can be between 15% of max hp, 30% of max HP or a whopping.... 100% HP (same to mana)! yipee!
+- A random area that seems super safe to be resting at, 100% resting chance but restoration value can be between 15% of max hp, 30% of max HP or a whopping.... 100% HP (same to mana)! yippee!
 - Trainers... should I say more?
-- You forsee an enemy from afar, and get a chance to surprise attack or sneak past! (stat checks as well).
-- You find a hidden trap door with stairs leading to the unknown, could skip a couple of depth... or be a basement to something evil!
+- You foresee an enemy from afar, and get a chance to surprise attack or sneak past! (stat checks as well).
+- You find a hidden trap door with stairs leading to the unknown, could skip a couple of steps... or be a basement to something evil!
+- You find a nest with giant eggs, but it's up a hill you need the power to climb, failing to reach in time may trigger an enemy to approach! (stat checks)' getting the eggs to a cook triggers a special sequence.
