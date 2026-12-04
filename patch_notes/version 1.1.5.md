@@ -47,4 +47,10 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 - Trainers... should I say more?
 - You foresee an enemy from afar, and get a chance to surprise attack or sneak past! (stat checks as well).
 - You find a hidden trap door with stairs leading to the unknown, could skip a couple of steps... or be a basement to something evil!
-- You find a nest with giant eggs, but it's up a hill you need the power to climb, failing to reach in time may trigger an enemy to approach! (stat checks)' getting the eggs to a cook triggers a special sequence.
+- probably a one time event: You find a nest with giant eggs, but it's up a hill you need the power to climb, failing to reach in time may trigger an enemy to approach! (stat checks)' getting the eggs to a cook triggers a special sequence. succeed or fail; still one time probably.
+
+## consumable items:
+> I will write them plainly because obviously consumable.
+
+- Sausage(s): cook stock, on consumption, heal for 7 HP. Special consumable passive: When 3 are consumed, get +1 strength
+- Mushroom(s) or cook's mushroom: mushrooms drop in combat, cook's mushrooms found at cooks; on consumption, may trigger different effects as like; heal 4 HP or full HP heal or regain 7 mana, or (somewhat new mechanic) be confused; choosing to do physical damage may hurt yourself, or miss the enemy, or target a different enemy (if there is another enemy). or be "high" (new mechanic); choosing to continue deeper can actually go a step back, this happens 3 times on choosing to go deeper. Cooks' mushrooms always give one positive effect.
