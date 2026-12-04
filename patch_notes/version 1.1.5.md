@@ -65,5 +65,5 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 
 ## consumable fixes:
 
-- Nuts: When deez are sold by merchants, they have up to a stock of 10 nuts instead of 1 nut... they should always come in pairs. also will add them to cooks' wares.
-- HP & MANA potions: like in store, I feel like they should be bound to the 5th and 6th slot... so close to 6 7.
+- Nuts: When deez are sold by merchants, they have a stock of 10 nuts instead of 1 nut... nuts can be bought only in pairs... kek. also will add them to cooks' wares.
+- HP & MANA potions: like in store, I feel like they should be bound to the 5th and 6th slot... so close to 6 7. also a little buff heal/regain ~~20~~ > max(flat 20,missing HP/MANA * 0.75).
