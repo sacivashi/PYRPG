@@ -36,7 +36,7 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
   - New EXP formula: (35 + depth) // level + min(35, enemy difficulty * 0.75)%. Early levels come fast (about 3 fights at level 1), then it settles to about 10~15 fights a level for the rest of the game, and big enemies (Dragon, Cathulu... and yes, Death) cap at +35% so nobody farms 44 levels off a single kill. Intelligence's +1% per point and -Magic's -15% stay on top as multipliers.
   - New gold formula: int(min(60, (5 + enemy difficulty + depth) * 0.5)) (luck benefits still add up)
 - Adventurer damage... I think it needs another tackling or thought.
-- Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think an enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really) so for now: Hp formula: ~~max(22, |Strength| × 0.95 + |Defense| × 2.3)~~ > max(35, level + 2 + (abs(strength) * 0.90 + abs(defense) * 2.5) * 1.3)
+- Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think an enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really) so for now: HP formula: ~~max(22, |Strength| × 0.95 + |Defense| × 2.3)~~ > level * 3 + (abs(strength) * 0.95 + abs(defense) * 2.5) + 10. yes I know this gives some classes less HP to start with but it balances out with EXP changes.
 - I thought about some more fun events to tackle.
 - Some more enemies!
 - Healing and other consumables with special passives.
