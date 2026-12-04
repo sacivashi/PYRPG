@@ -34,6 +34,7 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 - Mana passive return only in fights... will make it so continuing deeper and passive encounters makes the passive mana return work too.
 - Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned. Also, exp shows what's left by showing what number of exp% you are at now... needs to be 100 - current exp :v. Also probably lose less exp on death.
   - New EXP formula (locked in!): (35 + depth) // level + min(35, enemy difficulty * 0.75)%. Early levels come fast (about 3 fights at level 1), then it settles to about 10~15 fights a level for the rest of the game, and big enemies (Dragon, Cathulu... and yes, Death) cap at +35% so nobody farms 44 levels off a single kill. Intelligence's +1% per point and -Magic's -15% stay on top as multipliers.
+  - New gold formula: int(min(60, (5 + enemy difficulty + depth) * 0.5)) 
 - Adventurer damage... I think it needs another tackling or thought.
 - Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think an enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really)
 - I thought about some more fun events to tackle.
@@ -53,4 +54,6 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 > I will write them plainly because obviously consumable.
 
 - Sausage(s): cook stock, on consumption, heal for 7 HP. Special consumable passive: When 3 are consumed, get +1 strength
-- Mushroom(s) or cook's mushroom: mushrooms drop in combat, cook's mushrooms found at cooks; on consumption, may trigger different effects as like; heal 4 HP or full HP heal or regain 7 mana, or (somewhat new mechanic) be confused; choosing to do physical damage may hurt yourself, or miss the enemy, or target a different enemy (if there is another enemy). or be "high" (new mechanic); choosing to continue deeper can actually go a step back, this happens 3 times on choosing to go deeper. Cooks' mushrooms always give one positive effect.
+- Mushroom(s) or cook's mushroom: mushrooms drop in combat, cook's mushrooms found at cooks; on consumption, may trigger different effects as like; heal 4 HP or full HP heal or regain 7 mana, or (somewhat new mechanic) be confused; choosing to do physical damage may hurt yourself, or miss the enemy, or target a different enemy (if there is another enemy). or be "high" (new mechanic); choosing to continue deeper **may** actually go a step back, this happens 3 times on choosing to go deeper. Cooks' mushrooms always give one positive effect.
+- Giant eggs (name may change): Bring those to a cook for a one time special cook wares discounts! consumed if chosen when you find a cook. Or on consumption: heal 50% of max HP, for the next 3 depths, have *=1.5 strength and *=0.5 agi.
+- Soup: cook stock, on consumption, +=0.5 (you need two soups for a full +1) to all stats... except for charisma, also gain +=2 to max HP. Good soup, but pricey ;) always costs 200 gold... better save up champion
