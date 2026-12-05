@@ -63,7 +63,7 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 - Quarter sandwich sandwich: on consumption heal 5 HP, and regain 5 mana
 - Coffee bean(s): Sold at shops other than cooks. can only be consumed in combat. on consumption, gain +=2 agi for the combat.
 - Rotten food(s): can be dropped and sometimes found at cooks' wares sold for low prices. on consumption, lower your strength by 0.3 and lower your charisma by 0.3. may make them a common drop from certain enemies but who knows lol.
-- Banana(s): Potassium!...? +=6 mana. unique passive; consuming a banana in combat leaves a peel. An enemy may slip on it and take 30% of max HP damage (as searing damage), slip rates depend on enemy's luck. 
+- Banana(s): Potassium! +=6 mana. unique passive; consuming a banana in combat leaves a peel. An enemy may slip on it and takes min(20,max_HP * 0.30) damage (as searing damage), slip rates depend on enemy's luck. enemies who are ghosts (or ghost like), can fly, or are death (cough) cannot slip... no feet there baka! Only one peel can exist per combat.
 
 ## consumable fixes:
 
