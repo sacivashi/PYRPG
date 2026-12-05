@@ -62,6 +62,8 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 - Half sandwich: on consumption heal 5 HP, and regain 5 mana, unique passive: on consumption, become a bound "Quarter sandwich"
 - Quarter sandwich sandwich: on consumption heal 5 HP, and regain 5 mana
 - Coffee bean(s): Sold at shops other than cooks. can only be consumed in combat. on consumption, gain +=2 agi for the combat.
+- Rotten food(s): can be dropped and sometimes found at cooks' wares sold for low prices. on consumption, lower your strength by 0.3 and lower your charisma by 0.3. may make them a common drop from certain enemies but who knows lol.
+- Banana(s): Potassium!...? +=6 mana. unique passive; consuming a banana in combat leaves a peel. An enemy may slip on it and take 30% of max HP damage (as searing damage), slip rates depend on enemy's luck. 
 
 ## consumable fixes:
 
@@ -76,6 +78,6 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 |----|----------|--|------|-------|-----|----|
 |Orc|0|~~52~~ > 50|~~20~~ > 18|~~10~~ > 13|~~-5~~ > -8|0|
 |Panda|0|~~43~~ > 39|~~25~~ > 13|~~13~~ > 8|~~20~~ > 12|7|
-|Troll|0|~~150~~ > 90|~~35~~ > 25|~~40~~ > 20|~~1~~ > 3|~~3~~ > 1|
+|Troll|0|~~150~~ > 125|~~35~~ > 28|~~40~~ > 33|~~1~~ > 3|~~3~~ > 1|
 |Wolf|0|~~17~~ > 15|~~20~~ > 15|~~6~~ > 3|~~20~~ > 10|~~17~~ > 9|
 |Wraith|0|~~16~~ > 15|~~-4~~ > -5|~~3~~ > 0|~~-18~~ > -10|~~16~~ > 4|
