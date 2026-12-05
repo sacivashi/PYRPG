@@ -67,3 +67,15 @@ Let's have a real chat, allot of mechanics in the game still don't like to make 
 
 - Nuts: When deez are sold by merchants, they have a stock of 10 nuts instead of 1 nut... nuts can be bought only in pairs... kek. also will add them to cooks' wares.
 - HP & MANA potions: like in store, I feel like they should be bound to the 5th and 6th slot... so close to 6 7. also a little late game buff, heal/regain ~~20~~ > max(flat 15,missing HP/MANA * 0.45). I know the early heal is lower but it matches up with HP & EXP current changes, also either way early game depth(s) adventurers take less damage than on depth 15 and above.
+
+## Transitional difficulty enemies nerfs:
+
+> Additionally I am still nerfing the enemies that may come around 10+ depth and prove to be hard hitters:
+
+|Name|Corruption|HP|Attack|Defense|Speed|Luck|
+|----|----------|--|------|-------|-----|----|
+|Orc|0|~~52~~ > 50|~~20~~ > 18|~~10~~ > 13|~~-5~~ > -8|0|
+|Panda|0|~~43~~ > 39|~~25~~ > 13|~~13~~ > 8|~~20~~ > 12|7|
+|Troll|0|~~150~~ > 90|~~35~~ > 25|~~40~~ > 20|~~1~~ > 3|~~3~~ > 1|
+|Wolf|0|~~17~~ > 15|~~20~~ > 15|~~6~~ > 3|~~20~~ > 10|~~17~~ > 9|
+|Wraith|0|~~16~~ > 15|~~-4~~ > -5|~~3~~ > 0|~~-18~~ > -10|~~16~~ > 4|
