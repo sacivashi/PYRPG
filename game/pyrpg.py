@@ -1017,7 +1017,7 @@ class PYRPG:
         pd = self.player_data
         print(f"\n=== {pd.name}, level {pd.level} {pd.role.capitalize()} ===")
         print(framed([("  ", "HP", pd.hp, pd.max_hp), ("  ", "MP", self._current_mana(), self._max_mana())]))
-        print(f"  EXP {pd.exp:.1f}% to next level")
+        print(f"  Earn {100 - pd.exp:.1f}% EXP to level")  # what's left, not what you have
         print(f"  Gold {pd.gold}")
         print()
         base = pd.stats
@@ -1136,6 +1136,8 @@ class PYRPG:
                     print(f"  {stat}: {sign}{value}")
         else:
             print("  No stat data found.")
+        if consumables.describe(item_name):
+            print(f"  {consumables.describe(item_name)}")
         if is_bound(item_name):
             print("  Bound: can't be dropped, bought or sold.")
 

@@ -71,6 +71,36 @@ PEEL_DAMAGE_SHARE = 0.30
 NO_FEET = {"banshee", "wraith", "wisp", "bat", "bee swarm", "fairy", "harpy", "dragon", "death"}
 
 
+# What "check this item" says about something you use instead of wear (lowercase names)
+DESCRIPTIONS = {
+    "health potion": "Restores max(15, 45% of your missing HP).",
+    "mana potion": "Restores max(15, 45% of your missing mana).",
+    "nuts": "Heals 5 HP.",
+    "sausage": "Heals 7 HP. Every third one you eat: +1 Strength for good.",
+    "sandwich": "Heals 5 HP and 5 mana. Leaves a Half sandwich.",
+    "half sandwich": "Heals 5 HP and 5 mana. Leaves a Quarter sandwich.",
+    "quarter sandwich": "Heals 5 HP and 5 mana.",
+    "banana": "Restores 6 mana. Eaten in a fight it leaves a peel an enemy may slip on.",
+    "mushroom": "Who knows? Might heal 4 HP, heal you fully, restore 7 mana... or leave you confused, or high.",
+    "cook's mushroom": "Picked by someone who knows: heals 4 HP, heals you fully, or restores 7 mana.",
+    "coffee beans": "In a fight only: +2 Agility until it ends.",
+    "giant egg": "Heals half your max HP, then Strength x1.5 and Agility x0.5 for 3 steps deeper. "
+                 "Or hand it to a cook for 40% off.",
+    "soup": "+0.5 to every stat but Charisma (two soups make a full +1) and +2 max HP, for good. Not in a fight.",
+    "rotten food": "-0.3 Strength and -0.3 Charisma, for good. Not in a fight.",
+    "bomb": "In a fight: 35 damage to every enemy.",
+    "small bomb": "In a fight: max(7, your level x 1.8) searing damage to one enemy.",
+    "timer": "In a fight: act again right away. 6 turns before it works again.",
+    "dice machine": "In a fight: rolls 1 to 6 damage onto every enemy, up to 6 times a fight.",
+    "voucher": "15% off your next purchase at the town shop.",
+    "prayer card": "A random boon... or a curse.",
+}
+
+
+def describe(item_name):
+    return DESCRIPTIONS.get(item_name.lower())
+
+
 def is_food(item_name):
     return item_name.lower() in FOODS
 

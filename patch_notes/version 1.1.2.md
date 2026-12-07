@@ -36,7 +36,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Adventurer damage... I think it needs another tackling or thought.
 - Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think some enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really)
 - Trainers... should I say more?
-- The starting screen: loading still makes no sense. You pick "My Adventurers", type your player name from memory, pick a number and then answer "Load or delete?" every single time. For 1.1.3: the second option becomes "Choose Player": "which is your player then?" shows the players, you pick a number, "and your passcode?" (a new thing: set when making a player, players from before set one on their first visit), then "welcome [player]" with one line that does it all: L-oad or D-elete an adventurer (example: L Flood / D Flood), or make a new one.
+- The starting screen: loading still makes no sense. You pick "My Adventurers", type your player name from memory, pick a number and then answer "Load or delete?" every single time. For 1.1.3: the second option becomes "Choose Player": "which is your player then?" shows the players, you pick a number, "and your passcode?" (a new thing: set when making a player, players from before set one on their first visit), then "welcome [player]", which obviously shows your adventurers' info (as before), with one line that does it all: L-oad or D-elete an adventurer (example: L Flood / D Flood), or make a new one.
 
 ## doing this patch:
 - Enemy nerfs.
@@ -48,7 +48,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Un-droppable & un-purchaseable & unsellable things now have one keyword: Bound.
 - I thought about some more fun events to tackle.
 - Some more enemies!
-
+- exp x% to next level
 ## more events:
 
 - A random young traveler challenges you to a race... and things happen! (stat check at most)
@@ -95,6 +95,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - EXP formula: ~~(enemy difficulty / 10) × INT bonus × max(0.2, 1 − (level − 1) × 0.05) × −Magic penalty~~ > `((35 × intel bonus + depth) // level + min(35, enemy difficulty × 0.75)) × (1 − min(0.15, max(0, −magic) × 0.05))`. Intelligence adds +1% per point to the base 35 (so it matters most early on), and -Magic takes 5% per point, up to -15%, off the total. This way early on leveling up comes quicker in fewer fights. yes I know, quite the math lol but it works.
 - EXP lost at death: ~~current EXP × 0.20~~ > `max(2,sqrt(level + enemy difficulty + your EXP % as a number (50% = 50) * 2 + depth) * 0.8) points off your EXP bar` (say you're at 80% EXP and the formula comes out to 11: 80 − 11 = 69% EXP... nice).
 - HP formula: give both more & less, connects to exp changes: ~~max(22, |Strength| × 0.95 + |Defense| × 2.3)~~ > `level * 3 + (abs(strength) * 0.95 + abs(defense) * 2.5) + 10`.
+- EXP to next level: ~~EXP x% to next level~~ > Earn (100 - current exp)% to level.
 - Gold formula: ~~random(max(5, luck × 0.42), max(low + 5, luck × 1.8))~~ > `int(min(60 + max(0, luck * 0.6), (5 + enemy difficulty + depth) * 0.5) + max(0, luck * 0.4))`.
 
 ## Enemies:

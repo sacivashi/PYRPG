@@ -517,3 +517,10 @@ def test_monkeys_and_shroomlings_carry_their_snack(monkeypatch):
     game._roll_enemy_drop("Shroomling")
     game._roll_enemy_drop("Wolf")
     assert game.player_data.loot == ["Banana", "Mushroom"]
+
+
+def test_checking_food_says_what_it_does(capsys):
+    make_game()._print_item_stats("Sausage")
+    assert "Heals 7 HP. Every third one you eat: +1 Strength for good." in capsys.readouterr().out
+    for name in consumables.FOODS:
+        assert consumables.describe(name), name
