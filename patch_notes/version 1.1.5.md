@@ -73,7 +73,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 
 ## Transitional difficulty enemies nerfs:
 
-> Additionally I am still nerfing the enemies that may come around 10+ depth and prove to be hard hitters:
+> Additionally I am still nerfing the enemies that may come around 10+ depth and prove to be hard hitters or one shot probable:
 
 |Name|Corruption|HP|Attack|Defense|Speed|Luck|
 |----|----------|--|------|-------|-----|----|
