@@ -65,8 +65,8 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Giant eggs (name may change): Bring those to a cook for a one time special cook wares discounts! consumed if chosen when you find a cook. Or on consumption: heal 50% of max HP, and for the next 3 depths, have *=1.5 strength and *=0.5 agi.
 - Soup: cook stock, on consumption, +=0.5 (you need two soups for a full +1) to all stats... except for charisma, also gain +=2 to max HP. Good soup, but pricey ;) always costs 200 gold... better save up champion.
 - Sandwich: on consumption heal 5 HP, and regain 5 mana, unique passive: on consumption, become a bound "Half sandwich"
-- Half sandwich: on consumption heal 5 HP, and regain 5 mana, unique passive: on consumption, become a bound "Quarter sandwich"
-- Quarter sandwich sandwich: on consumption heal 5 HP, and regain 5 mana
+- Half sandwich: on consumption heal 5 HP, and regain 5 mana, unique passive: on consumption, become a bound "Quarter sandwich".
+- Quarter sandwich: on consumption heal 5 HP, and regain 5 mana
 - Coffee bean(s): Sold at shops other than cooks'. can only be consumed in combat. on consumption, gain +=2 agi for the combat.
 - Rotten food(s): can be dropped and sometimes found at cooks' wares sold for low prices. on consumption, lower your strength by 0.3 and lower your charisma by 0.3. may make them a common drop from certain enemies but who knows lol.
 - Banana(s): Potassium! +=6 mana. unique passive; consuming a banana in combat leaves a peel. An enemy may slip on it and takes min(20,max_HP * 0.30) damage (as searing damage), slip rates depend on enemy's luck. enemies who are ghosts (or ghost like), can fly, or are death (cough) cannot slip... no feet there baka! Only one peel can exist at a time (till slipped on).
@@ -89,6 +89,6 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 
 ## HP & EXP & dying:
 - EXP formula: ~~(enemy difficulty / 10) × INT bonus × max(0.2, 1 − (level − 1) × 0.05) × −Magic penalty~~ > `((35 × intel bonus + depth) // level + min(35, enemy difficulty × 0.75)) × (1 − min(0.15, max(0, −magic) × 0.05))`. Intelligence adds +1% per point to the base 35 (so it matters most early on), and -Magic takes 5% per point, up to -15%, off the total. This way early on leveling up comes quicker in fewer fights. yes I know, quite the math lol but it works.
-- EXP lost at death: ~~current EXP × 0.20~~ > `max(2,sqrt(level + enemy difficulty + your EXP % as a number (50% = 50) * 2 + depth) * 0.8)%`.
+- EXP lost at death: ~~current EXP × 0.20~~ > `max(2,sqrt(level + enemy difficulty + your EXP % as a number (50% = 50) * 2 + depth) * 0.8) points off your EXP bar` (say you're at 80% EXP and the formula comes out to 11: 80 − 11 = 69% EXP... nice).
 - HP formula: give both more & less, connects to exp changes: ~~max(22, |Strength| × 0.95 + |Defense| × 2.3)~~ > `level * 3 + (abs(strength) * 0.95 + abs(defense) * 2.5) + 10`.
-- Gold formula: ~~random(max(5, luck × 0.42), max(low + 5, luck × 1.8))~~ > `int(min(60, (5 + enemy difficulty + depth) * 0.5))` (luck benefits still add up) 
+- Gold formula: ~~random(max(5, luck × 0.42), max(low + 5, luck × 1.8))~~ > `int(min(60 + max(0, lck * 0.6), (5 + enemy difficulty + depth) * 0.5) + max(0, lck * 0.4))` (luck benefits still add up).
