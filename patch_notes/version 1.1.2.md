@@ -22,7 +22,7 @@ Let's make a hasty start and mess things up a little.
 
 Let's have a real chat, a lot of mechanics in the game still don't like to make sense or need a change for the better. So examples and the brain storming is initiated!
 
-### Brain mashing stuff that will come in next patches: 
+### Brain mashing stuff to do: 
 
 - Choosing to return to town and failing keeps you at the same depth you are at. While the game literally says you have lost the way... And get attacked.. going a step or two back make sense more towards "You make a dash back to the town's safety, as you do an enemy blocks your path back, it's a(n) x!"
 - Returning to town at earlier stages and still getting lost, is like... what, bro, it's right there! so I think a little return to town bump up is in place: min(75,max(5,75 - depth))% + 8% on each fail
@@ -37,7 +37,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think some enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really)
 
 
-## coming this patch:
+## doing this patch:
 - Enemy nerfs.
 - EXP formula.
 - EXP lost formula.
