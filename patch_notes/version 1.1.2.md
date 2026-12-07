@@ -34,7 +34,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Mana passive return only in fights... will make it so continuing deeper and passive encounters makes the passive mana return work too.
 - Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned. Also, exp shows what's left by showing what number of exp% you are at now... needs to be 100 - current exp :v. Also probably lose less exp on death.
 - Adventurer damage... I think it needs another tackling or thought.
-- Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think some enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really) so for now: HP formula: ~~max(22, |Strength| × 0.95 + |Defense| × 2.3)~~ > level * 3 + (abs(strength) * 0.95 + abs(defense) * 2.5) + 10. yes I know this gives some classes less HP to start with but it balances out with EXP changes.
+- Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think some enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really)
 
 
 ## coming this patch:
@@ -88,6 +88,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 |Wraith|0|~~16~~ > 15|~~-4~~ > -5|~~3~~ > 0|~~-18~~ > -10|~~16~~ > 4|
 
 ## HP & EXP & dying:
-- EXP formula: ~~(enemy difficulty / 10) × INT bonus × max(0.2, 1 − (level − 1) × 0.05) × −Magic penalty~~ > (35 + depth) // level + min(35, enemy difficulty * 0.75) * intel bonus - max(0,min(EXP * 0.15, EXP * (-magic) * 0.05)). Intelligence's +1% per point and -Magic's up to -15% stay on top as multipliers. This way early on leveling up comes quicker in less fights.
-- EXP lost at death: ~~current EXP × 0.20~~ > max(2,sqrt(level + enemy difficulty + current exp% as a flat value * 2 + depth) * 0.8)%
-- New gold formula: ~~random(max(5, luck × 0.42), max(low + 5, luck × 1.8))~~ > int(min(60, (5 + enemy difficulty + depth) * 0.5)) (luck benefits still add up)
+- EXP formula: ~~(enemy difficulty / 10) × INT bonus × max(0.2, 1 − (level − 1) × 0.05) × −Magic penalty~~ > `((35 × intel bonus + depth) // level + min(35, enemy difficulty × 0.75)) × (1 − min(0.15, max(0, −magic) × 0.05))`. Intelligence adds +1% per point to the base 35 (so it matters most early on), and -Magic takes 5% per point, up to -15%, off the total. This way early on leveling up comes quicker in fewer fights. yes I know, quite the math lol but it works.
+- EXP lost at death: ~~current EXP × 0.20~~ > `max(2,sqrt(level + enemy difficulty + your EXP % as a number (50% = 50) * 2 + depth) * 0.8)%`.
+- HP formula: give both more & less, connects to exp changes: ~~max(22, |Strength| × 0.95 + |Defense| × 2.3)~~ > `level * 3 + (abs(strength) * 0.95 + abs(defense) * 2.5) + 10`.
+- Gold formula: ~~random(max(5, luck × 0.42), max(low + 5, luck × 1.8))~~ > `int(min(60, (5 + enemy difficulty + depth) * 0.5))` (luck benefits still add up) 
