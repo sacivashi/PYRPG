@@ -36,6 +36,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Adventurer damage... I think it needs another tackling or thought.
 - Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think some enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really)
 - Trainers... should I say more?
+- The starting screen: loading still makes no sense. You pick "My Adventurers", type your player name from memory, pick a number and then answer "Load or delete?" every single time. For 1.1.3: the second option becomes "Choose Player": "which is your player then?" shows the players, you pick a number, "and your passcode?" (a new thing: set when making a player, players from before set one on their first visit), then "welcome [player]" with one line that does it all: L-oad or D-elete an adventurer (example: L Flood / D Flood), or make a new one.
 
 ## doing this patch:
 - Enemy nerfs.
