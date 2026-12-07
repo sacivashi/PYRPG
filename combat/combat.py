@@ -6,6 +6,7 @@ from combat import enemy_brain
 from combat.enemy_brain import BRAIN, CHARGE_BIDING, CHARGE_READY
 from util.flavor import say, fled_line
 from util.display import divider, framed, number, options
+from items import consumables
 from spells.spells_data import uses_per_combat, get_spell, spell_cost, spell_base_damage, blade_rush_damage, equipment_spell
 
 # Group encounters — v1.0: the odds and sizes both scale with depth.
@@ -95,7 +96,6 @@ class FightResult(tuple):
 class Combat:
     MANA_REGEN_PERCENT = 0.10  # of max mana, at the start of every player turn after the first
     TIMER_COOLDOWN = 6         # player turns after the Timer's bonus turn before it can be used again
-    POTION_AMOUNT = 20         # Health potion HP / Mana potion mana
     BOMB_DAMAGE = 35
     DICE_MACHINE_USES = 6      # per combat
     THUNDER_EVOLVE_USES = 6    # lifetime uses before a Thunder item upgrades
@@ -109,10 +109,11 @@ class Combat:
     SMALL_BOMB_MIN = 7             # Small bomb: max(7, level * 1.8) searing to one enemy
     SMALL_BOMB_PER_LEVEL = 1.8
     COMBAT_USABLE_ITEMS = ["bomb", "small bomb", "timer", "health potion", "mana potion", "nuts", "dice machine",
-                           *THUNDER_ITEMS]
+                           *THUNDER_ITEMS, *consumables.COMBAT_FOODS]
     BERSERKER_ARMOR = "berserker armor"
 
-    def __init__(self, player_data, enemy_name, group_size=1, surprise=False, scaling=0, special=False):
+    def __init__(self, player_data, enemy_name, group_size=1, surprise=False, scaling=0, special=False,
+                 ambush=False):
         self.player = Player(player_data)
         # v1.1: special encounters (Mimics, Death, Guards, thieves, quest and adventure fights) use the
         # same brains but never flee
@@ -123,6 +124,7 @@ class Combat:
         depth = player_data.distance
         self.enemies = [Enemy(enemy_name, depth, scaling) for _ in range(group_size)]
         self.surprise = surprise  # a surprise attack: every enemy acts before the player
+        self.ambush = ambush and not surprise  # v1.1.2: yours — you act before every enemy
 
         # Calculate initiative for turn order — player and every enemy get their own
         self.player_initiative, self.player_dodge_bonus = self.calculate_initiative(self.player.get_live_stats()['stats'])
@@ -151,6 +153,8 @@ class Combat:
         # What this fight counts toward unlocks (unlocks/unlocks.py), reported by start_combat()
         self.tally = {"block": 0, "attack_heal": 0, "mana_spent": 0, "zeroed": 0}
         self.bombs_thrown = 0  # Bombs (not Small bombs), counted as "use", "Bomb" for the Bomber unlock
+        self.consumed = {}  # food eaten this fight, item name -> count ("consume" unlocks: the Monkey)
+        self.banana_peel = False  # v1.1.2: one peel on the ground at a time, until something slips on it
         # Snapshots — both restored after combat ends
         self.original_player_stats = dict(self.player.stats)
         self.original_player_max_hp = self.player.max_hp
@@ -159,6 +163,8 @@ class Combat:
         print(f"\n=== Combat: {foes} ===")
         if self.surprise:
             print("It's a surprise attack! They strike first!")
+        elif self.ambush:
+            print("They never saw you coming. You strike first!")
         elif self.current_turn == "player":
             print("You're quicker, you go first!")
         else:
@@ -172,7 +178,8 @@ class Combat:
         order = [("player", None, self.player_initiative)]
         for i, enemy in enumerate(self.enemies):
             order.append(("enemy", i, enemy.initiative))
-        order.sort(key=lambda entry: (entry[0] == "enemy" and self.surprise, entry[2]), reverse=True)
+        order.sort(key=lambda entry: (entry[0] == "enemy" and self.surprise or entry[0] == "player" and self.ambush,
+                                      entry[2]), reverse=True)
         return [(kind, idx) for kind, idx, _ in order]
 
     def calculate_initiative(self, stats):
@@ -456,6 +463,12 @@ class Combat:
         landed = False
         dealt = 0
 
+        confusion = self._confused_swing(target_index, damage)
+        if confusion == "done":
+            return False
+        if confusion is not None:
+            target = self.enemies[confusion]
+
         if damage <= 0:
             print("Your attack completely misses!")
             say("missed", enemy=target.name)
@@ -477,6 +490,31 @@ class Combat:
         if self.player.is_alive():
             self._apply_strength_curse(landed, dealt)
         return landed
+
+    def _confused_swing(self, target_index, damage):
+        """Confused (a bad Mushroom): a physical attack may hit you instead (15%, half of it, searing),
+        miss outright (20%), or land on a different enemy (25%, if there is one). Returns "done" if
+        the swing is over, another enemy's index if it went astray, or None for a normal attack."""
+        if not self.player.item_state.get(consumables.FOOD_STATE, {}).get("confused"):
+            return None
+        roll = random.randint(1, 100)
+        if roll <= consumables.CONFUSED_HIT_SELF:
+            hurt = max(1, round(damage * consumables.CONFUSED_SELF_DAMAGE))
+            self.player.take_damage(hurt)
+            print(f"Confused, you swing at... yourself, for {hurt} searing damage!")
+            self._check_player_defeated()
+            return "done"
+        roll -= consumables.CONFUSED_HIT_SELF
+        if roll <= consumables.CONFUSED_MISS:
+            print("Confused, you swing at something only you can see. A clean miss!")
+            return "done"
+        roll -= consumables.CONFUSED_MISS
+        others = [i for i, e in enumerate(self.enemies) if e.is_alive() and i != target_index]
+        if others and roll <= consumables.CONFUSED_WRONG_TARGET:
+            other = random.choice(others)
+            print(f"Confused, you go for the {self._label(other)} instead!")
+            return other
+        return None
 
     # --- Spells & abilities -------------------------------------------------------------------------
 
@@ -756,15 +794,19 @@ class Combat:
 
         if key == "health potion":
             self.player.loot.remove(item)
-            self.player.heal(self.POTION_AMOUNT)
+            self.player.heal(consumables.potion_amount(self.player.current_hp, self.player.max_hp))
             print(f"You drink a Health potion. HP: {self.player.current_hp}/{self.player.max_hp}")
             return "end_turn"
 
         if key == "mana potion":
             self.player.loot.remove(item)
-            self.player.current_mana = min(self.player.max_mana, self.player.current_mana + self.POTION_AMOUNT)
+            amount = consumables.potion_amount(self.player.current_mana, self.player.max_mana)
+            self.player.current_mana = min(self.player.max_mana, self.player.current_mana + amount)
             print(f"You drink a Mana potion. Mana: {self.player.current_mana}/{self.player.max_mana}")
             return "end_turn"
+
+        if key in consumables.COMBAT_FOODS:
+            return self._eat(item)
 
         if key == "dice machine":
             used = self.items_used.get(key, 0)
@@ -789,6 +831,50 @@ class Combat:
             return "end_turn"
 
         return None
+
+    def _eat(self, item):
+        """Eat one piece of food mid-fight (items/consumables.py): it costs the turn. Permanent stat
+        gains (every third Sausage) are owed in item_state and handed out after the fight."""
+        key = item.lower()
+        player = self.player
+        outcome = consumables.eat(item, player.item_state)
+        index = player.loot.index(item)
+        if outcome["becomes"]:
+            player.loot[index] = outcome["becomes"]
+        else:
+            player.loot.pop(index)
+        self.consumed[item] = self.consumed.get(item, 0) + 1
+
+        player.heal(outcome["hp"] + player.max_hp * outcome["hp_share"])
+        player.current_mana = min(player.max_mana, player.current_mana + outcome["mana"])
+        print(f"You eat the {item}. HP: {player.current_hp}/{player.max_hp}  "
+              f"Mana: {player.current_mana}/{player.max_mana}")
+        for line in outcome["lines"]:
+            print(line)
+        if outcome["becomes"]:
+            print(f"What's left is a {outcome['becomes']}.")
+        if key == "coffee beans":
+            player.stats['Agility'] = player.stats.get('Agility', 0) + consumables.COFFEE_AGILITY
+            print(f"You crunch the Coffee beans. Agility +{consumables.COFFEE_AGILITY} until the fight ends!")
+        if key == "banana" and not self.banana_peel:
+            self.banana_peel = True
+            print("You toss the peel on the ground. Somebody might not watch their step...")
+        return "end_turn"
+
+    def _slips_on_peel(self, enemy):
+        """A peel on the ground: an enemy with feet may slip as it acts, by its Luck
+        (consumables.slip_chance), for min(20, max HP * 0.30) searing. Then the peel is gone."""
+        if not self.banana_peel or not consumables.can_slip(enemy.name):
+            return
+        if random.uniform(0, 100) >= consumables.slip_chance(enemy.stats.get('Luck', 0)):
+            return
+        self.banana_peel = False
+        damage = consumables.peel_damage(enemy.max_hp)
+        enemy.hp = max(0, round(enemy.hp - damage))
+        print(f"The {enemy.name} slips on the banana peel and takes {number(damage)} searing damage!")
+        if enemy.hp <= 0:
+            print(f"The {enemy.name} is defeated... by a banana peel.")
+            self._check_victory()
 
     def _hit_all(self, damage):
         for e in self.enemies:
@@ -820,6 +906,11 @@ class Combat:
         """Handle the currently-acting enemy's turn"""
         enemy = self._current_enemy()
         print(f"\n[The {self._label(self.current_enemy_index)}'s turn]")
+
+        self._slips_on_peel(enemy)
+        if not enemy.is_alive():
+            self.advance_turn()
+            return
 
         enemy.defending = False  # last turn's guard drops
         was_charging = enemy.charge
@@ -1060,6 +1151,8 @@ class Combat:
         self.player.stats = self.original_player_stats
         self.player.max_hp = self.original_player_max_hp
         self.player.current_hp = min(self.player.current_hp, self.player.max_hp)
+        # a bad Mushroom's confusion lasts one fight, however it ended
+        self.player.item_state.get(consumables.FOOD_STATE, {}).pop("confused", None)
 
         # Combat end results
         if not self.player.is_alive():
@@ -1104,7 +1197,7 @@ def craft_role_item(player_data):
         print(f"You put together a {item}.")
 
 
-def start_combat(player_data, enemy_name, group_size=1, surprise=False, scaling=0, special=False):
+def start_combat(player_data, enemy_name, group_size=1, surprise=False, scaling=0, special=False, ambush=False):
     """Initialize and run a combat encounter. Items used up and item progress (Thunder use counts)
     are written back onto player_data — they're the only combat changes that persist besides
     HP/mana, which come back in the return value."""
@@ -1112,11 +1205,13 @@ def start_combat(player_data, enemy_name, group_size=1, surprise=False, scaling=
     role = player_data.role
     record("encounter", enemy_name, role=role)
     craft_role_item(player_data)
-    combat = Combat(player_data, enemy_name, group_size, surprise, scaling, special)
+    combat = Combat(player_data, enemy_name, group_size, surprise, scaling, special, ambush)
     result = combat.run_combat()
     for kind, amount in combat.tally.items():
         record(kind, amount=amount, role=role)
     record("use", "Bomb", amount=combat.bombs_thrown, role=role)
+    for item, amount in combat.consumed.items():
+        record("consume", item, amount=amount, role=role)
     if result[0] == "victory" and combat.bonus_gold:
         player_data.gold += combat.bonus_gold
         print(f"You pick up the {combat.bonus_gold} coins your shots knocked loose.")

@@ -54,13 +54,21 @@ def test_timer_bonus_turn_doesnt_tick_its_own_cooldown(monkeypatch):
     assert combat.timer_cooldown == 5
 
 
-def test_health_potion_heals_20_and_is_used_up(monkeypatch):
+def test_health_potion_heals_at_least_15_and_is_used_up(monkeypatch):
+    # v1.1.2: max(15, missing * 0.45) -> missing 29: 13, so the flat 15
     combat = Combat(make_pd(loot=["Health potion"]), "Bandit")
     combat.player.current_hp = 1
     answer(monkeypatch, "1")
     combat.use_item()
-    assert combat.player.current_hp == 21
+    assert combat.player.current_hp == 16
     assert combat.player.loot == []
+
+
+def test_potions_are_worth_more_the_more_you_are_missing():
+    from items.consumables import potion_amount
+    assert potion_amount(30, 30) == 15           # even at full
+    assert potion_amount(1, 30) == 15
+    assert potion_amount(10, 110) == 45          # missing 100
 
 
 def test_thunder_apprentice_once_per_fight_and_evolves_after_6_uses(monkeypatch):

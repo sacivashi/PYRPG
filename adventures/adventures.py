@@ -173,6 +173,188 @@ def halt(game, row):
     return result
 
 
+# --- v1.1.2 events ---------------------------------------------------------------------------------
+
+def stat_chance(value, base=45, per_point=2, low=15, high=85):
+    """A stat check as a % chance: base + value * per_point, kept within low ~ high"""
+    return int(max(low, min(high, base + value * per_point)))
+
+
+RACE_GOLD = (8, 20)
+RACE_SNACK = "Sandwich"
+RACE_FAILS = [
+    "You take the lead, look back to gloat... and a low branch takes you clean off your feet. Face first.",
+    "You trip over your own boots three steps in. The traveler is still laughing somewhere up ahead.",
+    "You run your heart out and still lose to someone half your size. They pat your shoulder. It hurts more.",
+]
+
+
+def race(game, row):
+    """A young traveler wants a race: free to enter, an Agility check to win. Winning gets you a
+    little something; losing in front of a kid costs 1 Charisma. Returns "won", "lost" or None."""
+    from util.charisma import CHARISMA
+    pd = game.player_data
+    chance = stat_chance(game._effective_stats().get("Agility", 0))
+    print("\nA young traveler jogs up beside you. \"Race you to that big oak! Bet you can't keep up!\"")
+    if input(f"Race them? ({chance}% to win) (y/n) ").strip().lower() != "y":
+        print("\"Aww, scared?\" The traveler jogs off. You tell yourself you'd have won.")
+        return None
+
+    if random.randint(1, 100) <= chance:
+        print("You fly past the oak a full stride ahead. The traveler wheezes, grins and pays up.")
+        if random.random() < 0.5:
+            gold = random.randint(*RACE_GOLD)
+            pd.gold += gold
+            print(f"\"Fair's fair.\" You get {gold} gold.")
+        else:
+            pd.loot.append(RACE_SNACK)
+            print(f"\"Take my lunch, you earned it.\" You get a {RACE_SNACK}.")
+        input("\nPress Enter to continue...")
+        return "won"
+
+    print(random.choice(RACE_FAILS))
+    pd.stats[CHARISMA] = pd.stats.get(CHARISMA, 0) - 1
+    print(f"Word of this will get around. Charisma -1 (now {pd.stats[CHARISMA]}).")
+    input("\nPress Enter to continue...")
+    return "lost"
+
+
+# How good the nap is -> weights. Always works; how much it restores is the gamble.
+CLEARING_REST = {0.15: 45, 0.30: 40, 1.0: 15}
+CLEARING_LINES = {0.15: "A root digs into your back the whole time. Barely a nap.",
+                  0.30: "A decent rest, for once without anything trying to eat you.",
+                  1.0: "The best sleep of your life. Yippee!"}
+
+
+def quiet_clearing(game, row):
+    """A spot that looks perfectly safe: resting here never fails, but restores 15%, 30% or a
+    whopping 100% of max HP and mana. Returns the share restored, or None if you walked on."""
+    pd = game.player_data
+    print("\nYou come across a quiet clearing: soft moss, no tracks, not a sound. It looks... safe?")
+    if input("Rest here? (y/n) ").strip().lower() != "y":
+        print("Too quiet. You keep walking.")
+        return None
+
+    share = random.choices(list(CLEARING_REST), weights=list(CLEARING_REST.values()), k=1)[0]
+    max_mana = game._max_mana()
+    heal, mana = round(pd.max_hp * share), round(max_mana * share)
+    pd.hp = min(pd.max_hp, pd.hp + heal)
+    pd.mana = min(max_mana, game._current_mana() + mana)
+    print(CLEARING_LINES[share])
+    print(f"You recover {heal} HP and {mana} mana. HP: {pd.hp}/{pd.max_hp}  Mana: {pd.mana}/{max_mana}")
+    game.events.emit("rested")
+    input("\nPress Enter to continue...")
+    return share
+
+
+def distant_enemy(game, row):
+    """You see it before it sees you: jump it (Agility check: you act first; fail and it's a
+    normal fight), sneak past (Luck check: no fight; fail and it gets the jump on you), or just
+    walk up to it. Returns "sneaked" or the fight's result."""
+    from combat.combat import roll_group_size
+    pd = game.player_data
+    enemy = get_encounter_enemy(game._player_power(), pd.distance)
+    if enemy == DEATH:
+        print("\nSomething waits up ahead, far too still. It was never going to miss you.")
+        return game.fight(enemy, 1)
+    size = roll_group_size(pd.distance)
+    what = f"a group of {size} {enemy}s" if size > 1 else f"a {enemy}"
+    stats = game._effective_stats()
+    jump, sneak = stat_chance(stats.get("Agility", 0)), stat_chance(stats.get("Luck", 0))
+
+    print(f"\nUp ahead you spot {what}. It hasn't noticed you yet.")
+    choice = input(f"[1] Surprise attack ({jump}%)  [2] Sneak past ({sneak}%)  [3] Walk right up: ").strip()
+    if choice == "1":
+        if random.randint(1, 100) <= jump:
+            return game.fight(enemy, size, ambush=True, special=False)
+        print("You step on the one dry twig in the whole place. So much for surprise.")
+        return game.fight(enemy, size, special=False)
+    if choice == "2":
+        if random.randint(1, 100) <= sneak:
+            print("You hold your breath and slip past. It never knew you were there.")
+            input("\nPress Enter to continue...")
+            return "sneaked"
+        print("You're almost past when it turns its head. It saw you first after all.")
+        return game.fight(enemy, size, surprise=True, special=False)
+    print("No tricks. You walk right up to it.")
+    return game.fight(enemy, size, special=False)
+
+
+TRAP_DOOR_OUTCOMES = {"shortcut": 60, "basement": 40}
+TRAP_DOOR_STEPS = (2, 4)
+
+
+def trap_door(game, row):
+    """Stairs into the unknown: a tunnel that comes out 2 ~ 4 steps deeper, or a basement with
+    something evil in it (the row's Enemy_spawn, e.g. '?x1.5') guarding a chest. Returns "shortcut",
+    the fight's result, or None if you left it shut."""
+    pd = game.player_data
+    print("\nUnder a pile of leaves you find a hidden trap door. Stairs lead down into the dark.")
+    if input("Go down? (y/n) ").strip().lower() != "y":
+        print("You put the leaves back. Some doors are fine closed.")
+        return None
+
+    outcome = random.choices(list(TRAP_DOOR_OUTCOMES), weights=list(TRAP_DOOR_OUTCOMES.values()), k=1)[0]
+    spawn = roll_spawn(game, row.get("Enemy_spawn", "")) if outcome == "basement" else None
+    if spawn:                              # a trap door row with no Enemy_spawn is always a shortcut
+        enemy, size = spawn
+        print(f"\nThe stairs end in a damp basement. Something evil lives down here: "
+              f"{f'{size} {enemy}s' if size > 1 else f'a {enemy}'}!")
+
+        def basement_chest():
+            print("Whatever it was guarding sits in the corner: a chest.")
+            game.open_chest()
+
+        return game.fight(enemy, size, on_victory=basement_chest)
+
+    steps = random.randint(*TRAP_DOOR_STEPS)
+    pd.distance += steps
+    pd.depth_reached = max(pd.depth_reached, pd.distance)
+    print(f"\nThe tunnel runs on and on... and you climb out {steps} steps deeper, at depth {pd.distance}.")
+    input("\nPress Enter to continue...")
+    return "shortcut"
+
+
+NEST_EGGS = 2
+NEST_MOTHER_CHANCE = 75  # % a failed climb brings the mother home
+
+
+def giant_nest(game, row):
+    """One time per adventurer, climbed or failed: a nest of giant eggs up a hill. A Strength check
+    (by its size, like damage) gets you up in time for 2 Giant eggs. Fail and the mother (the row's
+    Enemy_spawn, a Cockatrice) probably comes home: beat her and the eggs are yours anyway.
+    Returns "eggs", "fell", the fight's result, or None if you didn't try (it'll still be there)."""
+    pd = game.player_data
+    chance = stat_chance(abs(game._effective_stats().get("Strength", 0)), base=35, per_point=3)
+    print("\nHigh up a steep hill sits a nest the size of a cart, with giant eggs in it. Nobody seems to be home.")
+    if input(f"Climb up for the eggs? ({chance}% to make it in time) (y/n) ").strip().lower() != "y":
+        print("You're not that hungry. Yet.")
+        return None
+    pd.seen_events.append(row["Description"])
+
+    def take_eggs():
+        pd.loot.extend(["Giant egg"] * NEST_EGGS)
+        print(f"You carry off {NEST_EGGS} Giant eggs. A cook would love to see these...")
+
+    if random.randint(1, 100) <= chance:
+        print("You haul yourself up, grab what you can carry and slide back down before anyone notices.")
+        take_eggs()
+        input("\nPress Enter to continue...")
+        return "eggs"
+
+    spawn = parse_spawn(row.get("Enemy_spawn", ""))
+    if not spawn or random.randint(1, 100) > NEST_MOTHER_CHANCE:
+        print("You lose your grip halfway and tumble all the way down. By the time you look up, "
+              "something big is circling the nest. No eggs today.")
+        input("\nPress Enter to continue...")
+        return "fell"
+    name, size = spawn_name(spawn[0]), spawn[1]
+    print(f"You're halfway up when a shadow falls over you. The mother is home, and she is furious: a {name}!")
+    return game.fight(name, size, surprise=True, on_victory=take_eggs)
+
+
 # Encounter Description -> the function that runs it
 ADVENTURES = {"Cave entrance": cave_entrance, "A strange obelisk": strange_obelisk,
-              "Graveyard": graveyard, "Sudden Hunger": sudden_hunger, "Halt!": halt}
+              "Graveyard": graveyard, "Sudden Hunger": sudden_hunger, "Halt!": halt,
+              "A race": race, "A quiet clearing": quiet_clearing, "An enemy in the distance": distant_enemy,
+              "Hidden trap door": trap_door, "Giant nest": giant_nest}

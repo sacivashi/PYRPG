@@ -3,21 +3,28 @@ from players.player_data import PlayerData
 
 
 def test_calculate_hp_normal_stats():
-    # 10 Strength, 10 Defense -> abs(10)*0.95 + abs(10)*2.3 = 9.5 + 23 = 32.5 -> int() truncates to 32
+    # v1.1.2: level * 3 + abs(Str) * 0.95 + abs(Def) * 2.5 + 10 -> 3 + 9.5 + 25 + 10 = 47.5 -> 47
     stats = {'Strength': 10, 'Defense': 10}
-    assert Player.calculate_hp(stats) == 32
+    assert Player.calculate_hp(stats) == 47
 
 
-def test_calculate_hp_floor_applies_at_zero():
-    # 0 Strength, 0 Defense -> formula gives 0, but HP can never go below the 22 floor
+def test_calculate_hp_at_zero_stats_is_the_base_plus_the_level():
+    # no more 22 floor: 10 base + 3 per level
     stats = {'Strength': 0, 'Defense': 0}
-    assert Player.calculate_hp(stats) == 22
+    assert Player.calculate_hp(stats) == 13
+    assert Player.calculate_hp(stats, level=5) == 25
 
 
 def test_calculate_hp_uses_absolute_value_for_negative_stats():
     # Negative stats should contribute the same HP as their positive counterparts
     stats = {'Strength': -10, 'Defense': -10}
-    assert Player.calculate_hp(stats) == 32
+    assert Player.calculate_hp(stats) == 47
+
+
+def test_max_hp_grows_with_level_and_soup():
+    stats = {'Strength': 10, 'Defense': 10, 'Intelligence': 0}
+    player = Player(PlayerData("T", "warrior", 4, None, stats, bonus_hp=4))
+    assert player.max_hp == 47 + 3 * 3 + 4      # three more levels, two Soups
 
 
 def test_player_data_round_trip_preserves_exp():

@@ -219,7 +219,7 @@ def test_parse_range():
 
 def test_the_cook_heals_what_you_pay_for(monkeypatch):
     game = make_game(hp=10, max_hp=40, gold=100)           # 0 Charisma: 1.9 gold per HP
-    replies(monkeypatch, "10", "")
+    replies(monkeypatch, "1", "10", "0", "")               # a warm meal, 10 HP, leave
     assert cook(game, COOK) == 10
     assert game.player_data.hp == 20
     assert game.player_data.gold == 100 - 19
@@ -227,14 +227,14 @@ def test_the_cook_heals_what_you_pay_for(monkeypatch):
 
 def test_a_pretty_face_eats_cheaper(monkeypatch):
     game = make_game(charisma=100, hp=10, max_hp=40, gold=100)
-    replies(monkeypatch, "10", "")
+    replies(monkeypatch, "1", "10", "0", "")
     cook(game, COOK)
     assert game.player_data.gold == 100 - 15
 
 
 def test_the_cook_never_sells_more_than_you_can_pay_or_need(monkeypatch):
     game = make_game(hp=10, max_hp=40, gold=10)             # 10 gold / 1.9 = 5 HP at most
-    replies(monkeypatch, "6", "")
+    replies(monkeypatch, "1", "6", "0", "")
     assert cook(game, COOK) == 0
     assert game.player_data.gold == 10 and game.player_data.hp == 10
 

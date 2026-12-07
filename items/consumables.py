@@ -1,0 +1,156 @@
+"""Potions and food (v1.1.2): what eating or drinking something does.
+
+eat() works the same in and out of combat: it returns what the bite restores and writes anything
+that lasts (sausages eaten, stat gains still owed, being confused or "high") into `item_state`,
+the one thing both the game and a fight carry. The caller applies the HP/mana to whoever ate.
+
+Stat changes from food are plain math and can be fractions (Soup +0.5, Rotten food -0.3), so they
+add up in item_state until a whole point is owed: settle() hands those out.
+"""
+import random
+
+from items.items_data import STAT_COLUMNS
+from util.charisma import CHARISMA
+
+# --- potions ------------------------------------------------------------------------------------
+POTION_MIN = 15
+POTION_MISSING_SHARE = 0.45
+
+
+def potion_amount(current, maximum):
+    """max(15, missing * 0.45): a potion is worth more the more you're missing"""
+    return max(POTION_MIN, round((maximum - current) * POTION_MISSING_SHARE))
+
+
+# --- food ---------------------------------------------------------------------------------------
+FOOD_STATE = "food"           # item_state key: {"sausages": 2, "owed": {"Strength": 0.5}, "confused": True, "high": 3}
+SAUSAGES_PER_STRENGTH = 3
+SOUP_MAX_HP = 2
+MAX_HP = "max_hp"             # an "owed" key next to the stats: permanent max HP (PlayerData.bonus_hp)
+HIGH_EXPLORES = 3             # being "high": your next 3 explores may take you a step back
+HIGH_STEP_BACK_CHANCE = 50    # % each
+EGG_EXPLORES = 3              # Giant egg: Strength x1.5, Agility x0.5 for the next 3 depths
+
+# name -> what one restores. hp/mana are flat, hp_share is a share of max HP, `becomes` is what's
+# left in your loot afterwards, `stats` are permanent changes (owed until they add up to a whole).
+FOODS = {
+    "sausage": {"hp": 7},
+    "sandwich": {"hp": 5, "mana": 5, "becomes": "Half sandwich"},
+    "half sandwich": {"hp": 5, "mana": 5, "becomes": "Quarter sandwich"},
+    "quarter sandwich": {"hp": 5, "mana": 5},
+    "banana": {"mana": 6},
+    "mushroom": {},
+    "cook's mushroom": {},
+    "coffee beans": {},
+    "giant egg": {"hp_share": 0.5},
+    "soup": {"stats": {**{stat: 0.5 for stat in STAT_COLUMNS}, MAX_HP: SOUP_MAX_HP}},
+    "rotten food": {"stats": {"Strength": -0.3, CHARISMA: -0.3}},
+}
+COMBAT_ONLY = {"coffee beans"}
+# Not in a fight: they change who you are, which a fight would undo (or need the road, like the egg)
+OUTSIDE_ONLY = {"giant egg", "soup", "rotten food"}
+COMBAT_FOODS = [name for name in FOODS if name not in OUTSIDE_ONLY]
+COFFEE_AGILITY = 2
+
+# Mushroom effects -> weights. A cook's mushroom only ever rolls the good ones.
+MUSHROOM_EFFECTS = {"heal": 30, "feast": 10, "mana": 25, "confused": 20, "high": 15}
+COOKS_MUSHROOM_EFFECTS = {"heal": 40, "feast": 20, "mana": 40}
+MUSHROOM_HEAL = 4
+MUSHROOM_MANA = 7
+
+# Confused (a bad mushroom): what a physical attack does instead, as % of attacks, for one fight
+CONFUSED_HIT_SELF = 15
+CONFUSED_MISS = 20
+CONFUSED_WRONG_TARGET = 25    # only with another enemy standing
+CONFUSED_SELF_DAMAGE = 0.5    # of the hit, searing
+
+# Banana peels
+PEEL_DAMAGE_CAP = 20
+PEEL_DAMAGE_SHARE = 0.30
+# ghosts, flyers and Death: nothing to slip with
+NO_FEET = {"banshee", "wraith", "wisp", "bat", "bee swarm", "fairy", "harpy", "dragon", "death"}
+
+
+def is_food(item_name):
+    return item_name.lower() in FOODS
+
+
+def food_state(item_state):
+    return item_state.setdefault(FOOD_STATE, {})
+
+
+def eat(item_name, item_state, rng=random):
+    """Eat one. Returns {"hp", "mana", "hp_share", "becomes", "effect", "lines"}: `effect` is a
+    mushroom's roll ("heal", "feast", "mana", "confused", "high") or None, `lines` what to say."""
+    key = item_name.lower()
+    food = FOODS[key]
+    state = food_state(item_state)
+    outcome = {"hp": food.get("hp", 0), "mana": food.get("mana", 0), "hp_share": food.get("hp_share", 0),
+               "becomes": food.get("becomes"), "effect": None, "lines": []}
+
+    if key == "sausage":
+        state["sausages"] = state.get("sausages", 0) + 1
+        if state["sausages"] >= SAUSAGES_PER_STRENGTH:
+            state["sausages"] = 0
+            _owe(state, "Strength", 1)
+            outcome["lines"].append("That's three sausages. You feel beefier.")
+    if key in ("mushroom", "cook's mushroom"):
+        table = COOKS_MUSHROOM_EFFECTS if key == "cook's mushroom" else MUSHROOM_EFFECTS
+        effect = rng.choices(list(table), weights=list(table.values()), k=1)[0]
+        outcome["effect"] = effect
+        if effect == "heal":
+            outcome["hp"] = MUSHROOM_HEAL
+        elif effect == "feast":
+            outcome["hp_share"] = 1
+            outcome["lines"].append("Whatever that was, it was the good stuff. You feel brand new!")
+        elif effect == "mana":
+            outcome["mana"] = MUSHROOM_MANA
+        elif effect == "confused":
+            state["confused"] = True
+            outcome["lines"].append("The world tilts. You're confused: your attacks may go anywhere this fight.")
+        elif effect == "high":
+            state["high"] = HIGH_EXPLORES
+            outcome["lines"].append(f"Whoa. The colors. You're high: your next {HIGH_EXPLORES} steps deeper may go backwards.")
+    for stat, amount in food.get("stats", {}).items():
+        _owe(state, stat, amount)
+    return outcome
+
+
+def _owe(state, stat, amount):
+    owed = state.setdefault("owed", {})
+    owed[stat] = round(owed.get(stat, 0) + amount, 2)
+
+
+def settle(item_state):
+    """Hand out every whole point food has added up to: {stat: +1, "max_hp": +2, ...}. Fractions stay owed."""
+    owed = item_state.get(FOOD_STATE, {}).get("owed", {})  # read-only: no food eaten, nothing added
+    gains = {}
+    for stat, amount in list(owed.items()):
+        whole = int(amount)  # toward zero: -0.9 owes nothing yet, -1.2 owes -1
+        if whole:
+            gains[stat] = whole
+            owed[stat] = round(amount - whole, 2)
+        if not owed[stat]:
+            del owed[stat]
+    return gains
+
+
+def egg_effects():
+    """A Giant egg's kick: Strength x1.5 and Agility x0.5 for the next 3 depths (util/effects.py dicts)"""
+    return [{"name": f"Giant egg ({stat})", "kind": "Food", "target": stat, "op": "*", "value": value,
+             "left": EGG_EXPLORES, "ticks_on": ["explore"]}
+            for stat, value in (("Strength", 1.5), ("Agility", 0.5))]
+
+
+def can_slip(enemy_name):
+    return enemy_name.lower() not in NO_FEET
+
+
+def slip_chance(luck):
+    """max(5, min(60, 30 - luck))% each time an enemy acts with a peel on the ground: the unlucky slip more"""
+    return max(5, min(60, 30 - luck))
+
+
+def peel_damage(max_hp):
+    """min(20, max HP * 0.30) searing"""
+    return min(PEEL_DAMAGE_CAP, max_hp * PEEL_DAMAGE_SHARE)

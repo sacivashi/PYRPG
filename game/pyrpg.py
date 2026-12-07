@@ -1,3 +1,4 @@
+import math
 import random
 import sys
 import os
@@ -11,11 +12,13 @@ from combat.combat import start_combat, roll_group_size
 from enemies.enemies_data import get_encounter_enemy, get_enemy_difficulty, get_enemy_stats, DEATH
 from players.save import put_new_player
 from combat.combat_player import Player
-from items.items_data import rarity_sample, get_item_stats, get_buyable_items, get_droppable_items, is_item_consumable, STAT_COLUMNS
+from items.items_data import (rarity_sample, get_item_stats, get_buyable_items, get_droppable_items,
+                              is_item_consumable, is_bound, STAT_COLUMNS)
+from items import consumables
 from spells.spells_data import learning_item_spell, can_learn, level_up_spells
 from quests.quests_data import get_quests, quest_progress, quest_unlocked, describe_reward, grant_reward, QUEST_TYPES, FAST_TRAVEL
 from util.charisma import CHARISMA, charisma_price, price_sway_percent
-from util.effects import apply_effects, bonus, describe, tick
+from util.effects import add_effect, apply_effects, bonus, describe, tick
 from util.events import EventBus
 from util.flavor import say, win_moment
 from util.display import framed, menu, table
@@ -139,11 +142,28 @@ class PYRPG:
 
     def explore(self):
         """Venture further out, increasing distance from town, and risk a combat encounter"""
-        self.player_data.distance += 1
+        if not self._high_step_back():
+            self.player_data.distance += 1
         self.player_data.depth_reached = max(self.player_data.depth_reached, self.player_data.distance)
         self.events.emit("explore", distance=self.player_data.distance)
         if not self.passive_encounter():
             self.enter_combat()
+
+    def _high_step_back(self):
+        """High on a bad mushroom: each of your next 3 explores is 50% to take you a step back
+        instead of deeper. Returns True if this one did."""
+        state = self.player_data.item_state.get(consumables.FOOD_STATE, {})
+        if state.get("high", 0) <= 0:
+            return False
+        state["high"] -= 1
+        if not state["high"]:
+            del state["high"]
+            print("The colors settle down. Your head is clear again.")
+        if self.player_data.distance <= 1 or random.randint(1, 100) > consumables.HIGH_STEP_BACK_CHANCE:
+            return False
+        self.player_data.distance -= 1
+        print("\nYou march deeper, very sure of yourself... wait, you've been here. You went a step back.")
+        return True
 
     def passive_encounter(self):
         """25% of explores: something from encounters.csv instead of a fight (a chest, the Cook, an
@@ -240,13 +260,22 @@ class PYRPG:
     TOWN_RESPAWN_CHANCE = 55
     DEATH_GOLD_LOSS = 0.15
     DEATH_ITEM_LOSS_CHANCE = 25  # % chance one random owned item (equipped or not) is lost
-    DEATH_EXP_LOSS = 0.20  # of current progress toward the next level — never drops a level
+    DEATH_EXP_LOSS_MIN = 2      # EXP points (of the 100 in a level) — never drops a level
+    DEATH_EXP_LOSS_SCALE = 0.8
     DEATH_HP_RESTORE = 0.50
     DEATH_MANA_RESTORE = 0.30
 
-    def _apply_death_penalties(self):
+    def death_exp_loss(self, enemy_name=None):
+        """v1.1.2: max(2, sqrt(level + enemy difficulty + EXP % * 2 + depth) * 0.8) points off the EXP
+        bar, never more than you have (was a flat 20% of your progress)"""
+        pd = self.player_data
+        points = math.sqrt(pd.level + self._enemy_difficulty(enemy_name) + pd.exp * 2 + pd.distance)
+        return min(pd.exp, max(self.DEATH_EXP_LOSS_MIN, points * self.DEATH_EXP_LOSS_SCALE))
+
+    def _apply_death_penalties(self, enemy_name=None):
         """Gold, item and EXP losses, then resurrect at partial HP/mana. The item goes first so
-        HP and mana are restored against the post-loss max — losing gear can lower both."""
+        HP and mana are restored against the post-loss max — losing gear can lower both.
+        `enemy_name`: what killed you (the EXP loss grows with how tough it was)."""
         gold_lost = int(self.player_data.gold * self.DEATH_GOLD_LOSS)
         self.player_data.gold -= gold_lost
         lost = f"You lost {gold_lost} gold."
@@ -263,7 +292,7 @@ class PYRPG:
                 self.player_data.equipped = None
                 self._apply_equipment_hp_change()
 
-        exp_lost = self.player_data.exp * self.DEATH_EXP_LOSS
+        exp_lost = self.death_exp_loss(enemy_name)
         self.player_data.exp -= exp_lost
         print(f"You lost {exp_lost:.1f}% EXP progress.")
 
@@ -310,7 +339,10 @@ class PYRPG:
     REROLL_BASE_COST = 5
     REROLL_COST_STEP = 5
     VOUCHER_DISCOUNT = 0.15
-    # Always on the shelf, never sold out, outside the rotating stock (menu slots 6 and 7)
+    # Always on the shelf, never sold out, outside the rotating stock: slots 5 and 6 here and at
+    # wandering merchants (v1.1.2), so 5 is always HP and 6 is always Mana. Reroll moved to 7.
+    POTION_SLOT = 5
+    REROLL_SLOT = "7"
     ALWAYS_STOCKED = [("Health potion", 15), ("Mana potion", 15)]
 
     def shop(self):
@@ -335,12 +367,12 @@ class PYRPG:
                     print(f"  [{i}] {name} - SOLD OUT")
                 else:
                     print(f"  [{i}] {name} - {self._shop_price(price, has_voucher)} gold")
-            print(f"  [5] Reroll stock - {reroll_cost} gold")
-            for slot, (name, price) in enumerate(self.ALWAYS_STOCKED, 6):
+            for slot, (name, price) in enumerate(self.ALWAYS_STOCKED, self.POTION_SLOT):
                 print(f"  [{slot}] {name} - {self._shop_price(price, has_voucher)} gold (always in stock)")
+            print(f"  [{self.REROLL_SLOT}] Reroll stock - {reroll_cost} gold")
             print("  [0] Leave shop")
 
-            choice = input("\nChoose an item to buy, 'c' + number to check its stats (e.g. c1), 5 to reroll, 6/7 for potions, or 0 to leave: ").strip()
+            choice = input("\nChoose an item to buy, 'c' + number to check its stats (e.g. c1), 5/6 for potions, 7 to reroll, or 0 to leave: ").strip()
 
             if choice == "0":
                 return
@@ -349,7 +381,7 @@ class PYRPG:
                 self._check_shop_item_stats(stock, choice[1:].strip())
                 continue
 
-            if choice == "5":
+            if choice == self.REROLL_SLOT:
                 if self.player_data.gold < reroll_cost:
                     print("You don't have enough gold to reroll.")
                     input("\nPress Enter to continue...")
@@ -363,7 +395,7 @@ class PYRPG:
                 input("\nPress Enter to continue...")
                 continue
 
-            always_slots = {str(slot): entry for slot, entry in enumerate(self.ALWAYS_STOCKED, 6)}
+            always_slots = {str(slot): entry for slot, entry in enumerate(self.ALWAYS_STOCKED, self.POTION_SLOT)}
             if choice in always_slots:
                 self._buy(*always_slots[choice], has_voucher)
                 continue
@@ -449,19 +481,23 @@ class PYRPG:
             print(f"\nA wild {enemy_name} appears!")
         return self.fight(enemy_name, group_size, special=enemy_name == DEATH)
 
-    def fight(self, enemy_name, group_size=1, surprise=False, scaling=0, on_victory=None, special=True):
+    def fight(self, enemy_name, group_size=1, surprise=False, scaling=0, on_victory=None, special=True,
+              ambush=False):
         """Run one fight and settle it: rewards on a win, death penalties on a loss. Shared by
         random encounters and adventures, so a fight pays out the same wherever it happens.
         `surprise`: every enemy acts first. `scaling`: flat bonus to the enemy's positive stats
-        (Mimics, thief merchants). `on_victory`: extra payout, run after the usual rewards."""
+        (Mimics, thief merchants). `on_victory`: extra payout, run after the usual rewards.
+        `ambush`: the other way round from `surprise` — you act before every enemy."""
         # Auto-save before risky combat
         self.auto_save_player_state()
 
-        extras = {k: v for k, v in (("surprise", surprise), ("scaling", scaling), ("special", special)) if v}
+        extras = {k: v for k, v in (("surprise", surprise), ("scaling", scaling), ("special", special),
+                                    ("ambush", ambush)) if v}
         outcome = start_combat(self.player_data, enemy_name, group_size, **extras)
         result, current_hp, current_mana = outcome
         self.player_data.hp = current_hp
         self.player_data.mana = current_mana
+        self._settle_food()  # stat gains from anything eaten mid-fight (the third sausage)
         # v1.1: enemies that fled give no gold, EXP or loot rolls, and don't count as defeated
         group_size -= getattr(outcome, "fled", 0)
 
@@ -469,7 +505,7 @@ class PYRPG:
             say(win_moment(current_hp, self.player_data.max_hp))
             # Rewards are per-enemy, summed independently rather than one roll * group_size,
             # so a group's payout has the same variance as fighting each member separately.
-            gold_reward = sum(self.calculate_gold_reward() for _ in range(group_size))
+            gold_reward = sum(self.calculate_gold_reward(enemy_name) for _ in range(group_size))
             gold_reward = int(bonus(self.player_data.effects, "gold", gold_reward))
             self.player_data.gold += gold_reward
             print(f"You gained {gold_reward} gold!")
@@ -482,6 +518,7 @@ class PYRPG:
 
             for _ in range(group_size):
                 self._roll_for_loot()
+                self._roll_enemy_drop(enemy_name)
 
             self.events.emit("victory", enemy=enemy_name, size=group_size)
             self._sleight_of_stats_progress()
@@ -490,7 +527,7 @@ class PYRPG:
         elif result == "defeat":
             say("slain", enemy=enemy_name, name=self.player_data.name)
             self.events.emit("defeated", enemy=enemy_name)
-            self._apply_death_penalties()
+            self._apply_death_penalties(enemy_name)
             self._handle_defeat_respawn()
         # "fled": no rewards, no penalty — nothing to do beyond the HP sync already above
 
@@ -520,17 +557,18 @@ class PYRPG:
         print(f"Sleight of stats shuffles fate in your favour: {stat} +1!")
         self._sync_max_hp_after_growth()
 
-    POTION_AMOUNT = 20
     NUTS_HEAL = 5
 
     def use_item_outside_combat(self, item_name):
         """Potions and spell-learning items work outside combat. Returns True if the item was used up."""
         key = item_name.lower()
         if key == "health potion":
-            self.player_data.hp = min(self.player_data.max_hp, self.player_data.hp + self.POTION_AMOUNT)
+            amount = consumables.potion_amount(self.player_data.hp, self.player_data.max_hp)
+            self.player_data.hp = min(self.player_data.max_hp, self.player_data.hp + amount)
             print(f"You drink a Health potion. HP: {self.player_data.hp}/{self.player_data.max_hp}")
         elif key == "mana potion":
-            self.player_data.mana = min(self._max_mana(), self._current_mana() + self.POTION_AMOUNT)
+            amount = consumables.potion_amount(self._current_mana(), self._max_mana())
+            self.player_data.mana = min(self._max_mana(), self._current_mana() + amount)
             print(f"You drink a Mana potion. Mana: {self.player_data.mana}/{self._max_mana()}")
         elif key == "nuts":
             self.player_data.hp = min(self.player_data.max_hp, self.player_data.hp + self.NUTS_HEAL)
@@ -538,6 +576,8 @@ class PYRPG:
         elif key == "prayer card":
             from adventures.encounters import prayer_card
             prayer_card(self)
+        elif consumables.is_food(item_name):
+            return self._eat(item_name)  # takes it out of your loot itself (a Sandwich leaves a half)
         elif learning_item_spell(item_name):
             spell = learning_item_spell(item_name)
             if spell in self.player_data.known_spells:
@@ -554,6 +594,53 @@ class PYRPG:
             return False
         self.player_data.loot.remove(item_name)
         return True
+
+    def _eat(self, item_name):
+        """Eat one piece of food from your loot, out of combat (items/consumables.py). Returns True if eaten."""
+        pd = self.player_data
+        key = item_name.lower()
+        if key in consumables.COMBAT_ONLY:
+            print(f"{item_name} can only be used in combat.")
+            return False
+        outcome = consumables.eat(item_name, pd.item_state)
+        index = pd.loot.index(item_name)
+        if outcome["becomes"]:
+            pd.loot[index] = outcome["becomes"]
+        else:
+            pd.loot.pop(index)
+
+        pd.hp = min(pd.max_hp, pd.hp + outcome["hp"] + round(pd.max_hp * outcome["hp_share"]))
+        max_mana = self._max_mana()
+        pd.mana = min(max_mana, self._current_mana() + outcome["mana"])
+        print(f"You eat the {item_name}. HP: {pd.hp}/{pd.max_hp}  Mana: {pd.mana}/{max_mana}")
+        for line in outcome["lines"]:
+            print(line)
+        if outcome["becomes"]:
+            print(f"What's left is a {outcome['becomes']}.")
+        if key == "giant egg":
+            for effect in consumables.egg_effects():
+                add_effect(pd.effects, effect)
+            self._refresh_max_hp()
+            print(f"You feel huge, and slow: Strength x1.5 and Agility x0.5 for your next "
+                  f"{consumables.EGG_EXPLORES} steps deeper.")
+        self._settle_food()
+        unlocks.record("consume", item_name, role=pd.role)
+        return True
+
+    def _settle_food(self):
+        """Hand out the whole stat points food has added up to (Soup's halves, every third Sausage,
+        Rotten food's -0.3s): plain math on your base stats, and Soup's permanent max HP"""
+        pd = self.player_data
+        gains = consumables.settle(pd.item_state)
+        for stat, amount in gains.items():
+            if stat == consumables.MAX_HP:
+                pd.bonus_hp += amount
+                print(f"Max HP {amount:+d}!")
+            else:
+                pd.stats[stat] = pd.stats.get(stat, 0) + amount
+                print(f"{stat} {amount:+d}! (now {pd.stats[stat]})")
+        if gains:
+            self._sync_max_hp_after_growth()
 
     def quest_event(self, quest_type, value, amount=1):
         """Report something that happened — a won fight ("defeat", enemy name, group size), an action
@@ -724,7 +811,8 @@ class PYRPG:
         return Player.apply_equipment(self.player_data.stats, self.player_data.equipped)
 
     def _max_hp(self):
-        return Player.max_hp_with_effects(self._effective_stats(), self.player_data.effects)
+        pd = self.player_data
+        return Player.max_hp_with_effects(self._effective_stats(), pd.effects, pd.level, pd.bonus_hp)
 
     def _unequip_consumable(self):
         """Consumables can't be worn — a save from before the Dice machine became one gets it unequipped"""
@@ -781,30 +869,35 @@ class PYRPG:
         else:
             self.enter_combat(flavor="rest_fail", instead="Your rest is interrupted!")
 
-    def calculate_gold_reward(self):
-        """Gold scales with Luck: low = max(5, luck * 0.42), high = max(low + 5, luck * 1.8)"""
-        luck = self._effective_stats().get('Luck', 0)
-        low = max(5, luck * 0.42)
-        high = max(low + 5, luck * 1.8)
-        return random.randint(int(low), int(high))
+    GOLD_CAP = 60
+
+    def _enemy_difficulty(self, enemy_name):
+        """Sum of the enemy's absolute stats / 10: the "enemy difficulty" of the reward formulas. 0 for nobody."""
+        stats = get_enemy_stats(enemy_name) if enemy_name else None
+        return get_enemy_difficulty(stats) / 10 if stats else 0
+
+    def calculate_gold_reward(self, enemy_name=None):
+        """v1.1.2, per enemy beaten: int(min(60 + luck * 0.6, (5 + enemy difficulty + depth) * 0.5) + luck * 0.4).
+        Tougher enemies and deeper trips pay more; +Luck adds on top and lifts the cap; -Luck counts as 0."""
+        luck = max(0, self._effective_stats().get('Luck', 0))
+        base = (5 + self._enemy_difficulty(enemy_name) + self.player_data.distance) * 0.5
+        return int(min(self.GOLD_CAP + luck * 0.6, base) + luck * 0.4)
 
     LEVEL_UP_POINTS = 5
+    EXP_BASE = 35
+    EXP_ENEMY_CAP = 35
 
     def calculate_exp_reward(self, enemy_name):
-        """EXP (as % toward next level) scales with enemy difficulty (sum of abs stats),
-        +1% per Intelligence point, and decays 5% per player level (floored at 20% of base rate).
-        -Magic users earn 15% less."""
-        difficulty = get_enemy_difficulty(get_enemy_stats(enemy_name))
-
+        """v1.1.2, EXP (as % toward next level) per enemy beaten:
+        ((35 * intel bonus + depth) // level + min(35, enemy difficulty * 0.75)) * (1 - min(0.15, -magic * 0.05)).
+        Intelligence adds 1% per point to the base 35 (so it matters most early on); -Magic takes 5%
+        per point, up to 15%, off the total."""
         stats = self._effective_stats()
-        intelligence = stats.get('Intelligence', 0)
-        int_bonus = 1 + max(0, intelligence) * 0.01
-
-        level_penalty = max(0.2, 1 - (self.player_data.level - 1) * 0.05)
-
-        magic_penalty = 0.85 if stats.get('Magic', 0) < 0 else 1
-
-        return (difficulty / 10) * int_bonus * level_penalty * magic_penalty
+        int_bonus = 1 + max(0, stats.get('Intelligence', 0)) * 0.01
+        base = (self.EXP_BASE * int_bonus + self.player_data.distance) // max(1, self.player_data.level)
+        enemy_part = min(self.EXP_ENEMY_CAP, self._enemy_difficulty(enemy_name) * 0.75)
+        magic_cut = min(0.15, max(0, -stats.get('Magic', 0)) * 0.05)
+        return (base + enemy_part) * (1 - magic_cut)
 
     def _process_level_ups(self):
         """Roll over 100%+ EXP into level(s), granting ability points to allocate each time"""
@@ -889,6 +982,15 @@ class PYRPG:
         amount = self.DROP_STACK_SIZES.get(item_name.lower(), 1)
         self.player_data.loot.extend([item_name] * amount)
         print(f"{source} {item_name}{f' (x{amount})' if amount > 1 else ''}!")
+
+    # Some enemies carry their own snack: enemy -> (item, % chance per one beaten), on top of the usual loot roll
+    ENEMY_DROPS = {"monkey": ("Banana", 60), "shroomling": ("Mushroom", 50)}
+
+    def _roll_enemy_drop(self, enemy_name):
+        drop = self.ENEMY_DROPS.get(enemy_name.lower())
+        if drop and random.randint(1, 100) <= drop[1]:
+            self.player_data.loot.append(drop[0])
+            print(f"The {enemy_name} dropped a {drop[0]}!")
 
     def _check_unlocks(self):
         """The unlocks that depend on where your character stands (gear, stats, max HP, quests done)"""
@@ -1004,6 +1106,8 @@ class PYRPG:
 
     def _stack_label(self, item_name, count):
         label = f"{item_name} (x{count})" if count > 1 else item_name
+        if is_bound(item_name):
+            label += " [bound]"
         return f"{label} [equipped]" if item_name == self.player_data.equipped else label
 
     def _check_loot_stats(self, index_str):
@@ -1032,6 +1136,8 @@ class PYRPG:
                     print(f"  {stat}: {sign}{value}")
         else:
             print("  No stat data found.")
+        if is_bound(item_name):
+            print("  Bound: can't be dropped, bought or sold.")
 
     def _apply_equipment_hp_change(self):
         """Recompute max HP and mana after equipping/unequipping. Clamp only — no free heal or refill from gear."""

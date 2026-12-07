@@ -17,3 +17,8 @@ Event,A strange obelisk,8,EXP,+=100,,,3,?x2,no,,
 Event,Halt!,town,,,,0/15~40,5,Guard *1,yes,<0,
 Adventure,Graveyard,6,adventure,,,,8,Zombie *3,no,,
 Event,Sudden Hunger,6,HP,+=11,1,,15,slime,no,,<=50%
+Event,A race,4,,,,,8,,no,,
+Event,A quiet clearing,5,,,,,8,,no,,
+Event,An enemy in the distance,3,,,,,10,,no,,
+Adventure,Hidden trap door,8,,,,,6,?x1.5,no,,
+Adventure,Giant nest,12,,,,,5,Cockatrice,no,,

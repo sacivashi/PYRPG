@@ -35,7 +35,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned. Also, exp shows what's left by showing what number of exp% you are at now... needs to be 100 - current exp :v. Also probably lose less exp on death.
 - Adventurer damage... I think it needs another tackling or thought.
 - Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think some enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really)
-
+- Trainers... should I say more?
 
 ## doing this patch:
 - Enemy nerfs.
@@ -52,7 +52,6 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 
 - A random young traveler challenges you to a race... and things happen! (stat check at most)
 - A random area that seems super safe to be resting at, 100% resting chance but restoration value can be between 15% of max hp, 30% of max HP or a whopping.... 100% HP (same to mana)! yippee!
-- Trainers... should I say more?
 - You foresee an enemy from afar, and get a chance to surprise attack or sneak past! (stat checks as well).
 - You find a hidden trap door with stairs leading to the unknown, could skip a couple of steps... or be a basement to something evil!
 - probably a one time event: You find a nest with giant eggs, but it's up a hill you need the power to climb, failing to reach in time may trigger an enemy to approach! (stat checks)' getting the eggs to a cook triggers a special sequence. succeed or fail; still one time probably.
@@ -104,5 +103,5 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 |----|----------|--|------|-------|-----|----|----|
 |Cactuseer|0|143|8|-20|0|0||
 |Cockatrice|0|66|17|7|17|-8|Event enemy|
-|Monkey|0|24|6|12|9|1|unlock-able|
+|???|0|24|6|9|12|1|unlock-able|
 |Shroomling|1|20|2|5|0|-5||

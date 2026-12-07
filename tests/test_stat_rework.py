@@ -35,7 +35,8 @@ def test_enemy_defense_reduces_physical_more_than_spells():
 def test_enemy_negative_defense_bonus_and_reflect():
     damage, reflected = DamageCalculator.enemy_defence_adjustment(20, -10, "physical")
     assert damage == 20 + 7.5                 # +max(3, 10 * 0.75)
-    assert reflected == 20 * 4 / 100          # min(11, 10 * 0.4)% of the flat damage
+    assert reflected == 20 * 15 / 100         # v1.1.2: min(65, 10 * 1.5)% of the flat damage
+    assert DamageCalculator.enemy_defence_adjustment(20, -100, "physical")[1] == 20 * 65 / 100  # capped
     damage, reflected = DamageCalculator.enemy_defence_adjustment(20, -10, "spell")
     assert damage == 20 + 8.2 and reflected == 0
 

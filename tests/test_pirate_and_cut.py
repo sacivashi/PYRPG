@@ -54,6 +54,7 @@ def test_rum_formulas():
 def test_rum_heals_then_the_second_swig_hits_harder(capsys):
     combat = Combat(pirate(hp=1, max_hp=22), "Weakling")
     max_hp = combat.player.max_hp
+    combat.player.current_hp = 1                    # loading healed the gap to the v1.1.2 max HP
     combat.cast("Rum")
     assert combat.player.current_hp == min(max_hp, 1 + 10)
     assert combat.player.stats["Intelligence"] == -16

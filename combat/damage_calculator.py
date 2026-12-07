@@ -119,6 +119,8 @@ class DamageCalculator:
     CHARGE_MULTIPLIER = 1.5        # a charged attack hits for Attack * 1.5
     CHARGE_SIPHON_SEAR = 1.3       # -Attack enemies' charge: their usual hit + 1.3x the siphon as searing
     ENEMY_COUNTER_CHANCE = 15      # % a defending enemy strikes back at a physical hit
+    ENEMY_REFLECT_PER_POINT = 1.5  # v1.1.2: a -Defense enemy reflects 1.5% of a physical hit per point...
+    ENEMY_REFLECT_CAP = 65         # ...up to 65% (was 0.4% per point, capped at 11%)
     ENEMY_HEAL_SHARE = 0.12        # of the healed member's max HP
     FLEE_DROP_CHANCE = 30          # % a fleeing enemy drops something (gold or loot, a coin flip)
     FLEE_DROP_GOLD = (3, 8)
@@ -209,7 +211,7 @@ class DamageCalculator:
         """Enemy Defense vs a player hit. damage_type: 'physical' (attacks + abilities), 'spell', or
         'item' / 'searing' (unaffected). Returns (damage, reflected_back_to_player).
           +Def: physical takes min(20, 2 + def * 0.9)% less, spells min(15, 1 + def * 0.2)% less
-          -Def: physical takes +max(3, abs(def) * 0.75) and reflects min(11, abs(def) * 0.4)% of
+          -Def: physical takes +max(3, abs(def) * 0.75) and reflects min(65, abs(def) * 1.5)% of
                 the flat (pre-bonus) damage; spells take +max(7, abs(def) * 0.82), no reflect
           0 Def: no change"""
         if damage_type in ("item", "searing") or defence == 0:
@@ -222,7 +224,7 @@ class DamageCalculator:
             return damage * (1 - reduction / 100), 0
         if damage_type == "spell":
             return damage + max(7, abs(defence) * 0.82), 0
-        reflected = damage * min(11, abs(defence) * 0.4) / 100
+        reflected = damage * min(DamageCalculator.ENEMY_REFLECT_CAP, abs(defence) * DamageCalculator.ENEMY_REFLECT_PER_POINT) / 100
         return damage + max(3, abs(defence) * 0.75), reflected
 
     @staticmethod

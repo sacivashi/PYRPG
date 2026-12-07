@@ -28,7 +28,7 @@ class Player:
         self.base_stats = dict(player_data.stats)
         # gear, then boons & curses on top (self.effects is carried over like any other field)
         self.stats = apply_effects(self.apply_equipment(self.base_stats, self.equipped), self.effects)
-        self.max_hp = self.max_hp_with_effects(self.stats, self.effects)
+        self.max_hp = self.max_hp_with_effects(self.stats, self.effects, self.level, self.bonus_hp)
         self.current_hp = (self.max_hp if player_data.hp is None
                            else self._resolve_current_hp(player_data.hp, player_data.max_hp, self.max_hp))
         self.max_mana = self.calculate_mana(self.stats)
@@ -52,16 +52,19 @@ class Player:
                 effective_stats[stat] = effective_stats.get(stat, 0) + delta
         return effective_stats
 
-    @staticmethod
-    def calculate_hp(stats):
-        # max(22, abs(Strength) * 0.95 + abs(Defense) * 2.3)
-        return int(max(22, abs(int(stats['Strength'])) * 0.95 + abs(int(stats['Defense'])) * 2.3))
-
+    HP_PER_LEVEL = 3
+    HP_BASE = 10
 
     @staticmethod
-    def max_hp_with_effects(stats, effects):
-        """calculate_hp() plus any max HP boon (Of growth)"""
-        return int(bonus(effects, "max_hp", Player.calculate_hp(stats)))
+    def calculate_hp(stats, level=1):
+        # v1.1.2: level * 3 + abs(Strength) * 0.95 + abs(Defense) * 2.5 + 10
+        return int((level or 1) * Player.HP_PER_LEVEL + abs(int(stats['Strength'])) * 0.95
+                   + abs(int(stats['Defense'])) * 2.5 + Player.HP_BASE)
+
+    @staticmethod
+    def max_hp_with_effects(stats, effects, level=1, bonus_hp=0):
+        """calculate_hp(), plus permanent bonus HP (Soup), plus any max HP boon (Of growth)"""
+        return int(bonus(effects, "max_hp", Player.calculate_hp(stats, level) + (bonus_hp or 0)))
 
     @staticmethod
     def calculate_mana(stats):

@@ -65,19 +65,30 @@ def is_item_consumable(name):
 
 
 PRICE_PIVOT_RARITY = 65  # fixed reference point — adding a very common item no longer reprices the whole shop
-NO_PRICE = -1  # Rarity -1: a given item (Small bomb), worth nothing — never sold, bought by merchants, or dropped
+NO_PRICE = -1  # Rarity -1: a Bound item (Small bomb, Half sandwich), worth nothing — never sold, bought by merchants, or dropped
+# v1.1.2: food is priced by hand, not by Rarity (which stays its drop weight) — a snack shouldn't cost
+# the 15 gold floor. Lowercase names. Soup is always 200: Charisma and discounts leave it alone.
+FIXED_PRICES = {"nuts": 3, "rotten food": 3, "banana": 8, "sausage": 10, "mushroom": 10, "cook's mushroom": 12,
+                "coffee beans": 12, "sandwich": 18, "giant egg": 50, "soup": 200}
 
 
 def has_price(name):
     return get_item_rarity(name) != NO_PRICE
 
 
+def is_bound(name):
+    """Bound (v1.1.2): can't be dropped, bought or sold — the one word for Rarity -1 items"""
+    return not has_price(name)
+
+
 def get_item_price(name):
     """Gold cost, derived from Rarity so there's one source of truth: rarer (lower weight) items
     cost more, floored at 15 so even the most common items aren't free: max(15, int(abs(65 - rarity) * 0.65)).
-    Rarity -1 (NO_PRICE) is worth 0."""
+    Rarity -1 (NO_PRICE, Bound) is worth 0, and food has its own FIXED_PRICES."""
     if not has_price(name):
         return 0
+    if name.lower() in FIXED_PRICES:
+        return FIXED_PRICES[name.lower()]
     rarity = get_item_rarity(name)
     return max(15, int(abs(PRICE_PIVOT_RARITY - rarity) * 0.65))
 

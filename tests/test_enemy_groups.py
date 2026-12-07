@@ -207,7 +207,7 @@ def test_group_victory_calls_reward_calculations_once_per_enemy(monkeypatch):
     gold_calls = []
     exp_calls = []
     loot_calls = []
-    monkeypatch.setattr(game, "calculate_gold_reward", lambda: gold_calls.append(1) or 10)
+    monkeypatch.setattr(game, "calculate_gold_reward", lambda enemy_name=None: gold_calls.append(1) or 10)
     monkeypatch.setattr(game, "calculate_exp_reward", lambda enemy_name: exp_calls.append(1) or 5)
     monkeypatch.setattr(game, "_roll_for_loot", lambda: loot_calls.append(1))
 
@@ -233,7 +233,7 @@ def test_solo_victory_still_calls_reward_calculations_exactly_once(monkeypatch):
     monkeypatch.setattr("builtins.input", lambda *_: "")
 
     gold_calls = []
-    monkeypatch.setattr(game, "calculate_gold_reward", lambda: gold_calls.append(1) or 10)
+    monkeypatch.setattr(game, "calculate_gold_reward", lambda enemy_name=None: gold_calls.append(1) or 10)
     monkeypatch.setattr(game, "calculate_exp_reward", lambda enemy_name: 5)
     monkeypatch.setattr(game, "_roll_for_loot", lambda: None)
 

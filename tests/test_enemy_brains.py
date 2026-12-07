@@ -66,10 +66,10 @@ def test_solo_odds_follow_its_hp(table, rolls):
 
 
 def test_phase_3_tries_to_flee_first(rolls):
-    e = enemy("Wolf", 0.3)                    # Speed 20 + Luck 17: 15%
-    rolls.set(14.9)
+    e = enemy("Wolf", 0.3)                    # Speed 10 + Luck 9 (v1.1.2 nerf): 8%
+    rolls.set(7.9)
     assert decide(e, [e]) == "flee"
-    rolls.set(15)
+    rolls.set(8)
     assert decide(e, [e]) != "flee"
     healthy = enemy("Wolf", 0.6)
     rolls.set(0)
@@ -251,7 +251,7 @@ def test_part_of_a_group_fleeing_pays_only_for_the_ones_you_beat(monkeypatch):
     game.saving_enabled = False
     monkeypatch.setattr("game.pyrpg.start_combat", lambda *a, **k: FightResult("victory", 30, None, fled=1))
     monkeypatch.setattr("builtins.input", lambda *_: "")
-    monkeypatch.setattr(PYRPG, "calculate_gold_reward", lambda self: 10)
+    monkeypatch.setattr(PYRPG, "calculate_gold_reward", lambda self, enemy=None: 10)
     seen = []
     game.events.on("victory", lambda enemy, size: seen.append(size))
     game.fight("Wolf", 3, special=False)

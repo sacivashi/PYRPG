@@ -16,6 +16,11 @@ TIERS = ["S", "A", "B", "C", "D", "F"]
 
 FLAVOR = {
     # --- combat --------------------------------------------------------------------------------
+    "nuts": (30, [  # buying nuts, v1.1.2
+        '"Enjoy deez nuts."',
+        '"Nobody walks away with one nut."',
+        '"A fine pair. Or several."',
+    ]),
     "one_hit": (40, [
         "You brutally slayed the {enemy} in 1 hit.",
         "You sure you aren't too strong for this area? Because you just took that {enemy} in 1 hit.",

@@ -64,6 +64,7 @@ def eligible(game, row, in_town=False):
     pd = game.player_data
     from unlocks.unlocks import is_unlocked
     return (handler(row) is not None
+            and row.get("Description") not in pd.seen_events  # one-time events (the Giant nest)
             and is_unlocked(f"event:{row.get('Description', '')}")
             and meets(row.get("Charisma_req"), game._charisma())
             and meets(row.get("HP_req"), pd.hp, pd.max_hp))
@@ -196,38 +197,149 @@ def swayed(row, low, high, game, ugly_only=False):
     return (low + high) / 2
 
 
+# What a cook sells besides a warm meal (v1.1.2), at items_data.FIXED_PRICES
+COOK_WARES = ["Sausage", "Sandwich", "Cook's mushroom", "Banana", "Nuts", "Soup"]
+COOK_SOMETIMES = {"Rotten food": 30}   # % chance it's on the counter too, going cheap
+NEVER_DISCOUNTED = {"soup"}            # always 200 gold: no Charisma, no egg discount
+NUTS = "Nuts"
+NUTS_STOCK = 10                        # per cook or merchant, sold in pairs only
+GIANT_EGG = "Giant egg"
+EGG_DISCOUNT = 0.40                    # hand a cook a Giant egg: 40% off everything at that cook
+
+
+def ask_nuts(gold, price_each, left):
+    """How many nuts? Pairs only, out of what's left and what you can pay for. Returns the count (0 = none)."""
+    most = min(left, gold // price_each if price_each > 0 else left) // 2 * 2
+    if most < 2:
+        print("Nuts only come in pairs, and you can't afford a pair." if left >= 2 else "The nuts are all gone.")
+        return 0
+    answer = input(f"How many nuts? (2-{most}, pairs only, 0 to cancel): ").strip()
+    amount = int(answer) if answer.isdigit() else 0
+    if amount == 0:
+        return 0
+    if amount % 2 or amount > most:
+        print("Nuts only come in pairs." if amount % 2 else f"There's only enough for {most}.")
+        return 0
+    return amount
+
+
+def cook_price(game, row, name, discounted=False):
+    """A ware's price at this cook: its fixed price, swayed by Charisma if the row says so, then
+    40% off once you've handed over a Giant egg. Soup is always 200."""
+    from items.items_data import get_item_price
+    from util.charisma import charisma_price
+    price = get_item_price(name)
+    if name.lower() in NEVER_DISCOUNTED:
+        return price
+    if (row.get("Charisma_effect") or "").strip().lower() == "yes":
+        price = charisma_price(price, game._charisma())
+    if discounted:
+        price = int(price * (1 - EGG_DISCOUNT))
+    return max(1, price)
+
+
+def cook_wares():
+    wares = list(COOK_WARES)
+    wares += [name for name, chance in COOK_SOMETIMES.items() if random.randint(1, 100) <= chance]
+    return wares
+
+
 def cook(game, row):
-    """Buy as much of the missing HP as you like, at 1.5 ~ 2.3 gold per HP (the prettier you are,
-    the cheaper). Returns the HP healed (0 if none)."""
+    """A warm meal (as much of your missing HP as you like, at 1.5 ~ 2.3 gold per HP: the prettier
+    you are, the cheaper), or food for the road (COOK_WARES). Handing over a Giant egg takes 40%
+    off everything at this cook, the meal included. Returns the HP healed here (0 if none)."""
     pd = game.player_data
     rate = swayed(row, *parse_range(row.get("Cost")), game)
+    wares = cook_wares()
+    nuts_left = NUTS_STOCK
+    discounted = False
+    healed = 0
     print("\nAs you walk by, a cook waves you over to a bubbling pot.")
-    print(f'"Something warm for the road? {rate:.2f} gold a bowl-full of HP."')
+    print('"Something warm for the road? Or something to take with you?"')
+
+    while True:
+        meal_rate = rate * (1 - EGG_DISCOUNT) if discounted else rate
+        print("\n=== The Cook ===")
+        print(f"HP: {pd.hp}/{pd.max_hp}  Gold: {pd.gold}")
+        if discounted:
+            print(f"(Giant egg: {round(EGG_DISCOUNT * 100)}% off everything but the Soup)")
+        print(f"  [1] A warm meal - {meal_rate:.2f} gold a bowl-full of HP")
+        for i, name in enumerate(wares, 2):
+            price = cook_price(game, row, name, discounted)
+            if name == NUTS:
+                print(f"  [{i}] {name} - {price} gold each, pairs only ({nuts_left} left)")
+            else:
+                print(f"  [{i}] {name} - {price} gold")
+        if GIANT_EGG in pd.loot and not discounted:
+            print(f"  [e] Hand over a {GIANT_EGG} ({round(EGG_DISCOUNT * 100)}% off everything here)")
+        print("  [0] Leave")
+        choice = input("\nChoose, 'c' + number to check an item (e.g. c2), or 0 to leave: ").strip().lower()
+
+        if choice in ("0", ""):
+            print("You thank the cook and move on.")
+            input("\nPress Enter to continue...")
+            return healed
+        if choice == "e" and GIANT_EGG in pd.loot and not discounted:
+            pd.loot.remove(GIANT_EGG)
+            discounted = True
+            print("The cook's eyes go wide. \"Is that... do you know what I can MAKE with this?!\"")
+            print(f"\"Anything you want, friend. {round(EGG_DISCOUNT * 100)}% off. The soup stays the soup, though.\"")
+            continue
+        if choice == "1":
+            healed += _cook_meal(game, meal_rate)
+            continue
+        if choice.startswith("c"):
+            index = _pick(choice[1:], len(wares) + 1)
+            if index is not None and index >= 1:
+                game._print_item_stats(wares[index - 1])
+                input("\nPress Enter to continue...")
+            continue
+        index = _pick(choice, len(wares) + 1)
+        if index is None:
+            print("Invalid choice.")
+            continue
+
+        name = wares[index - 1]
+        price = cook_price(game, row, name, discounted)
+        amount = 1
+        if name == NUTS:
+            amount = ask_nuts(pd.gold, price, nuts_left)
+            if not amount:
+                continue
+            nuts_left -= amount
+        if pd.gold < price * amount:
+            print("You don't have enough gold.")
+            continue
+        pd.gold -= price * amount
+        pd.loot.extend([name] * amount)
+        print(f"Bought {name}{f' x{amount}' if amount > 1 else ''} for {price * amount} gold.")
+        if name == NUTS:
+            from util.flavor import say
+            say("nuts")
+
+
+def _cook_meal(game, rate):
+    """Eat at the pot: as much of the missing HP as you ask for and can pay. Returns the HP healed."""
+    pd = game.player_data
     missing = pd.max_hp - pd.hp
     if missing <= 0:
-        print("You're full of life already. You wave the cook off.")
-        input("\nPress Enter to continue...")
+        print("You're full of life already. Maybe something for the road instead?")
         return 0
 
     affordable = min(missing, int(pd.gold / rate) if rate > 0 else missing)
-    print(f"HP: {pd.hp}/{pd.max_hp}  Gold: {pd.gold}")
     if affordable <= 0:
         print("You can't afford even a spoonful.")
-        input("\nPress Enter to continue...")
         return 0
 
-    choice = input(f"How much HP? (1-{affordable}, 0 to leave): ").strip()
+    choice = input(f"How much HP? (1-{affordable}, 0 to cancel): ").strip()
     amount = int(choice) if choice.isdigit() else 0
     if not 1 <= amount <= affordable:
-        print("You thank the cook and move on.")
-        input("\nPress Enter to continue...")
         return 0
 
     cost = int(amount * rate)
     pd.gold -= cost
     pd.hp += amount
     print(f"You pay {cost} gold and eat. Delicious! HP: {pd.hp}/{pd.max_hp}")
-    input("\nPress Enter to continue...")
     return amount
 
 
@@ -281,6 +393,12 @@ def merchant(game, row):
     pd = game.player_data
     thief = parse_spawn(row.get("Enemy_spawn"))
     stock = [(name, merchant_price(game, row, base)) for name, base in merchant_stock()]
+    # v1.1.2: Health and Mana potions sit in slots 5 and 6, like in the town shop, and never sell out
+    first = game.POTION_SLOT - 1
+    potions = [(name, merchant_price(game, row, base)) for name, base in game.ALWAYS_STOCKED]
+    stock = stock[:first] + potions + stock[first:]
+    endless = {name for name, _ in potions}
+    nuts_left = NUTS_STOCK  # nuts come as a stock of 10, sold in pairs
     sold_out = set()
 
     print("\nAs you walk by, there seems to be a wandering merchant.")
@@ -290,7 +408,12 @@ def merchant(game, row):
         print("\n=== Wandering Merchant ===")
         print(f"Gold: {pd.gold}")
         for i, (name, price) in enumerate(stock, 1):
-            print(f"  [{i}] {name} - {'SOLD OUT' if i - 1 in sold_out else f'{price} gold'}")
+            if i - 1 in sold_out:
+                print(f"  [{i}] {name} - SOLD OUT")
+            elif name == NUTS:
+                print(f"  [{i}] {name} - {price} gold each, pairs only ({nuts_left} left)")
+            else:
+                print(f"  [{i}] {name} - {price} gold")
         print("  [s] Sell loot")
         print("  [0] Leave")
         choice = input("\nBuy a number, 'c' + number to check its stats (e.g. c1), s to sell, or 0 to leave: ").strip().lower()
@@ -325,15 +448,28 @@ def merchant(game, row):
             print("That one's already sold.")
             continue
         name, price = stock[index]
-        if pd.gold < price:
+        amount = 1
+        if name == NUTS:
+            amount = ask_nuts(pd.gold, price, nuts_left)
+            if not amount:
+                continue
+        cost = price * amount
+        if pd.gold < cost:
             print("You don't have enough gold.")
             continue
-        pd.gold -= price
+        pd.gold -= cost
         if thief:
-            return _thief_strikes(game, thief, gold=price)
-        pd.loot.append(name)
-        sold_out.add(index)
-        print(f"Bought {name} for {price} gold.")
+            return _thief_strikes(game, thief, gold=cost)
+        pd.loot.extend([name] * amount)
+        if name == NUTS:
+            nuts_left -= amount
+            if nuts_left < 2:
+                sold_out.add(index)
+            from util.flavor import say
+            say("nuts")
+        elif name not in endless:
+            sold_out.add(index)
+        print(f"Bought {name}{f' x{amount}' if amount > 1 else ''} for {cost} gold.")
 
 
 def _pick(text, count):

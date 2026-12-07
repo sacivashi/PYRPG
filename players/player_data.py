@@ -25,6 +25,8 @@ class PlayerData:
     known_spells: list = field(default_factory=list)  # learned spells/abilities (spells/spells_data.py names)
     item_state: dict = field(default_factory=dict)  # per-item progress, e.g. Thunder use counts, Sleight of stats wins
     perks: list = field(default_factory=list)  # unspent quest perks, e.g. "free_fast_travel" (quests/quests_data.py PERKS)
+    bonus_hp: int = 0  # permanent flat max HP on top of the formula (Soup: +2 each)
+    seen_events: list = field(default_factory=list)  # one-time encounters this adventurer has already had (Giant nest)
     # active boons & curses (util/effects.py) — never saved, so quitting always lifts a curse
     effects: list = field(default_factory=list, metadata={"saved": False})
 

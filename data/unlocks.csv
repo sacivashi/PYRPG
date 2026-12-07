@@ -19,4 +19,4 @@ church_betrayal,quest:church_betrayal,quest,test_of_faith,1,,Complete the test o
 guard_event,event:Halt!,quest,townfolk_raid,1,,Do a certain quest involving townsfolk
 bomber,class:bomber,use,Bomb,10,,Throw 10 bombs
 small_bomb,item:Small bomb,use,Bomb,10,,Throw 10 bombs
-monkey,enemy:Monkey,use,Banana,4,,peel and eat 4 bananas.
+monkey,enemy:Monkey,consume,Banana,4,,peel and eat 4 bananas.

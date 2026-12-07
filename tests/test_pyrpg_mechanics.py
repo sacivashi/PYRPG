@@ -1,3 +1,5 @@
+import pytest
+
 from combat.combat_player import Player
 from game.pyrpg import PYRPG
 from players.player_data import PlayerData
@@ -91,15 +93,46 @@ def test_gear_luck_counts_for_loot_drop_chance(monkeypatch):
 
 def test_gear_luck_counts_for_gold(monkeypatch):
     game = make_game(Luck=5)
-    with_gear(monkeypatch, Luck=95)                    # Luck 100 -> low = max(5, 42) = 42
-    assert min(game.calculate_gold_reward() for _ in range(200)) >= 42
+    with_gear(monkeypatch, Luck=95)                    # Luck 100 -> +40 gold on top of the base 2.5
+    assert game.calculate_gold_reward() == 42
+
+
+def test_gold_grows_with_the_enemy_and_depth_and_caps_at_60_plus_luck():
+    game = make_game(Luck=0)
+    assert game.calculate_gold_reward("Bandit") == int((5 + 6.0 + 0) * 0.5)      # Bandit: difficulty 6.0
+    game.player_data.distance = 15
+    assert game.calculate_gold_reward("Bandit") == 13
+    game.player_data.distance = 500
+    assert game.calculate_gold_reward("Bandit") == 60
+    lucky = make_game(Luck=10)
+    lucky.player_data.distance = 500
+    assert lucky.calculate_gold_reward("Bandit") == 70                           # cap 66, +4 on top
+
+
+def test_negative_luck_costs_no_gold():
+    assert make_game(Luck=-30).calculate_gold_reward("Bandit") == make_game(Luck=0).calculate_gold_reward("Bandit")
+
+
+def test_exp_is_quicker_early_and_slows_with_level():
+    game = make_game(Intelligence=0)
+    assert game.calculate_exp_reward("Bandit") == 35 + 4.5                       # (35 + 0) // 1 + 6.0 * 0.75
+    game.player_data.level, game.player_data.distance = 5, 10
+    assert game.calculate_exp_reward("Bandit") == 45 // 5 + 4.5
+    assert game.calculate_exp_reward("Death") == 45 // 5 + 35                    # the enemy part caps at 35
+
+
+def test_negative_magic_costs_5_percent_exp_per_point_up_to_15():
+    plain = make_game(Magic=0).calculate_exp_reward("Bandit")
+    assert make_game(Magic=-1).calculate_exp_reward("Bandit") == pytest.approx(plain * 0.95)
+    assert make_game(Magic=-2).calculate_exp_reward("Bandit") == pytest.approx(plain * 0.90)
+    assert make_game(Magic=-9).calculate_exp_reward("Bandit") == pytest.approx(plain * 0.85)
 
 
 def test_gear_intelligence_counts_for_exp(monkeypatch):
     game = make_game(Intelligence=0)
     plain = game.calculate_exp_reward("Bandit")
-    with_gear(monkeypatch, Intelligence=50)            # +50% EXP
-    assert game.calculate_exp_reward("Bandit") == plain * 1.5
+    with_gear(monkeypatch, Intelligence=50)            # +50% on the base 35 only: 52 instead of 35
+    assert game.calculate_exp_reward("Bandit") == plain + 17
 
 
 def test_gear_that_pushes_magic_negative_triggers_the_exp_penalty(monkeypatch):
@@ -110,10 +143,10 @@ def test_gear_that_pushes_magic_negative_triggers_the_exp_penalty(monkeypatch):
 
 
 def test_max_hp_growth_uses_gear_adjusted_stats(monkeypatch):
-    game = make_game()                                 # Str 5, Def 5 -> max HP floor of 22
+    game = make_game()                                 # Str 5, Def 5
     game.player_data.hp = 22
     game.player_data.max_hp = 22
-    with_gear(monkeypatch, Defense=10)                 # effective Def 15 -> 39 max HP
+    with_gear(monkeypatch, Defense=10)                 # effective Def 15 -> 3 + 4.75 + 37.5 + 10 = 55 max HP
     game._sync_max_hp_after_growth()
-    assert game.player_data.max_hp == 39
+    assert game.player_data.max_hp == 55
     assert game.player_data.hp == 22                   # cap rises, current HP doesn't — no free heal
