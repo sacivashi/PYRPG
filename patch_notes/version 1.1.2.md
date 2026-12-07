@@ -87,8 +87,21 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 |Wolf|0|~~17~~ > 15|~~20~~ > 15|~~6~~ > 3|~~20~~ > 10|~~17~~ > 9|
 |Wraith|0|~~16~~ > 15|~~-4~~ > -5|~~3~~ > 0|~~-18~~ > -10|~~16~~ > 4|
 
+> And changing logic:
+
+- enemy -def reflect: ~~min(11, |Defense| × 0.4)%~~ > min(65, |Defense| × 1.5)% (of flat physical damage received, without bonuses). get your spells (and non physical abilities) out!
+
 ## HP & EXP & dying:
 - EXP formula: ~~(enemy difficulty / 10) × INT bonus × max(0.2, 1 − (level − 1) × 0.05) × −Magic penalty~~ > `((35 × intel bonus + depth) // level + min(35, enemy difficulty × 0.75)) × (1 − min(0.15, max(0, −magic) × 0.05))`. Intelligence adds +1% per point to the base 35 (so it matters most early on), and -Magic takes 5% per point, up to -15%, off the total. This way early on leveling up comes quicker in fewer fights. yes I know, quite the math lol but it works.
 - EXP lost at death: ~~current EXP × 0.20~~ > `max(2,sqrt(level + enemy difficulty + your EXP % as a number (50% = 50) * 2 + depth) * 0.8) points off your EXP bar` (say you're at 80% EXP and the formula comes out to 11: 80 − 11 = 69% EXP... nice).
 - HP formula: give both more & less, connects to exp changes: ~~max(22, |Strength| × 0.95 + |Defense| × 2.3)~~ > `level * 3 + (abs(strength) * 0.95 + abs(defense) * 2.5) + 10`.
 - Gold formula: ~~random(max(5, luck × 0.42), max(low + 5, luck × 1.8))~~ > `int(min(60 + max(0, luck * 0.6), (5 + enemy difficulty + depth) * 0.5) + max(0, luck * 0.4))`.
+
+## Enemies:
+> closing this patch up with the enemies add up:
+
+|Name|Corruption|HP|Attack|Defense|Speed|Luck|info|
+|----|----------|--|------|-------|-----|----|----|
+|Cactuseer|0|143|8|-20|0|0|
+|Cockatrice|0|66|17|7|17|-8|Event enemy|
+|Shroomling|-1|20|2|8|0|-5|
