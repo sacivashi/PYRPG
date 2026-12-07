@@ -138,6 +138,14 @@ def announce_text(effect):
     return f"You got blessed! You now have {change_text(effect)} {lasts_text(effect, True)}."
 
 
+def title(effect):
+    """'Curse of fear', 'Boon of resting'; anything not named 'Of ...' keeps its own name (Giant egg)"""
+    name = effect["name"]
+    if name.lower().startswith("of "):
+        return f"{effect['kind']} of {name[3:]}"
+    return name
+
+
 def describe(effect):
-    """For View Stats: 'Of fear (Curse): Charisma -999, 5 explores left'"""
-    return f"{effect['name']} ({effect['kind']}): {change_text(effect)}, {lasts_text(effect)}"
+    """For View Stats: 'Curse of fear: -999 Charisma, 5 explores left'"""
+    return f"{title(effect)}: {change_text(effect)}, {lasts_text(effect)}"

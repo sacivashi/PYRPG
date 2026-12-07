@@ -251,3 +251,12 @@ def test_quests_still_count_through_the_events(monkeypatch):
     monkeypatch.setattr(PYRPG, "passive_encounter", lambda self: True)
     game.explore()
     assert game.player_data.quest_flags["spooky_area"] == 1
+
+
+def test_view_stats_calls_them_boon_of_and_curse_of():
+    from util.effects import describe, make_effect, title
+    curse = make_effect({"Type": "Curse", "Description": "Of fear", "Effect": "Charisma", "Value": "-=999", "Duration": "5"})
+    boon = make_effect({"Type": "Boon", "Description": "Of resting", "Effect": "rest_chance", "Value": "+=15", "Duration": "3"})
+    assert describe(curse) == "Curse of fear: -999 Charisma, 5 explores left"
+    assert title(boon) == "Boon of resting"
+    assert title({"name": "Giant egg (Strength)", "kind": "Food"}) == "Giant egg (Strength)"

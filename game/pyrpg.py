@@ -18,7 +18,7 @@ from items import consumables
 from spells.spells_data import learning_item_spell, can_learn, level_up_spells
 from quests.quests_data import get_quests, quest_progress, quest_unlocked, describe_reward, grant_reward, QUEST_TYPES, FAST_TRAVEL
 from util.charisma import CHARISMA, charisma_price, price_sway_percent
-from util.effects import add_effect, apply_effects, bonus, describe, tick
+from util.effects import add_effect, apply_effects, bonus, describe, tick, title
 from util.events import EventBus
 from util.flavor import say, win_moment
 from util.display import framed, menu, table
@@ -66,7 +66,7 @@ class PYRPG:
         """Count one `event` against the active boons & curses, and say which ones just wore off"""
         ended = tick(self.player_data.effects, event)
         for effect in ended:
-            print(f"{effect['name']} wears off.")
+            print(f"{title(effect)} wears off.")
         if ended:
             self._refresh_max_hp()
 
