@@ -86,3 +86,8 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 |Troll|0|~~150~~ > 115|~~35~~ > 28|~~40~~ > 30|~~1~~ > 3|~~3~~ > 1|
 |Wolf|0|~~17~~ > 15|~~20~~ > 15|~~6~~ > 3|~~20~~ > 10|~~17~~ > 9|
 |Wraith|0|~~16~~ > 15|~~-4~~ > -5|~~3~~ > 0|~~-18~~ > -10|~~16~~ > 4|
+
+## HP & EXP & dying:
+- EXP formula: ~~(enemy difficulty / 10) × INT bonus × max(0.2, 1 − (level − 1) × 0.05) × −Magic penalty~~ > (35 + depth) // level + min(35, enemy difficulty * 0.75) * intel bonus - max(0,min(EXP * 0.15, EXP * (-magic) * 0.05)). Intelligence's +1% per point and -Magic's up to -15% stay on top as multipliers. This way early on leveling up comes quicker in less fights.
+- EXP lost at death: ~~current EXP × 0.20~~ > max(2,sqrt(level + enemy difficulty + current exp% as a flat value * 2 + depth) * 0.8)%
+- New gold formula: ~~random(max(5, luck × 0.42), max(low + 5, luck × 1.8))~~ > int(min(60, (5 + enemy difficulty + depth) * 0.5)) (luck benefits still add up)
