@@ -22,7 +22,7 @@ Let's make a hasty start and mess things up a little.
 
 Let's have a real chat, a lot of mechanics in the game still don't like to make sense or need a change for the better. So examples and the brain storming is initiated!
 
-### Brain mashing stuff: 
+### Brain mashing stuff that will come in next patches: 
 
 - Choosing to return to town and failing keeps you at the same depth you are at. While the game literally says you have lost the way... And get attacked.. going a step or two back make sense more towards "You make a dash back to the town's safety, as you do an enemy blocks your path back, it's a(n) x!"
 - Returning to town at earlier stages and still getting lost, is like... what, bro, it's right there! so I think a little return to town bump up is in place: min(75,max(5,75 - depth))% + 8% on each fail
@@ -33,15 +33,20 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Dragged back n steps will now be "Your spirit wandered back N steps and found a safe revival space there" (Still with flavor comments to poke fun at you).
 - Mana passive return only in fights... will make it so continuing deeper and passive encounters makes the passive mana return work too.
 - Gold and EXP: these two are a pretty big deal, gold is easy to come by while EXP is barely earned. Also, exp shows what's left by showing what number of exp% you are at now... needs to be 100 - current exp :v. Also probably lose less exp on death.
-  - New EXP formula: (35 + depth) // level + min(35, enemy difficulty * 0.75)%. Early levels come fast (about 3 fights at level 1), then it settles to about 10~15 fights a level for the rest of the game, and big enemies (Dragon, Cathulu... and yes, Death) cap at +35% so nobody farms 44 levels off a single kill. Intelligence's +1% per point and -Magic's -15% stay on top as multipliers.
-  - EXP lost at death: max(2,sqrt(level + enemy difficulty + current exp% as a flat value * 2 + depth) * 0.8)%
-  - New gold formula: int(min(60, (5 + enemy difficulty + depth) * 0.5)) (luck benefits still add up)
 - Adventurer damage... I think it needs another tackling or thought.
 - Enemy damage, some enemies are very...VERY tough and can feel unfair to go against, I think some enemy damage adjustment is needed. or give adventurers more passive % defense next to a block semi nerf... or a whole adventurer HP formula change (might be HP changes really) so for now: HP formula: ~~max(22, |Strength| × 0.95 + |Defense| × 2.3)~~ > level * 3 + (abs(strength) * 0.95 + abs(defense) * 2.5) + 10. yes I know this gives some classes less HP to start with but it balances out with EXP changes.
+
+
+## coming this patch:
+- Enemy nerfs.
+- EXP formula.
+- EXP lost formula.
+- HP formula.
+- gold formula.
+- Healing and other consumables with special passives.
+- Un-droppable & un-purchaseable & unsellable things now have one keyword: Bound.
 - I thought about some more fun events to tackle.
 - Some more enemies!
-- Healing and other consumables with special passives.
-- Un-droppable & un-purchaseable & unsellable things now have one keyword: Bound
 
 ## more events:
 
@@ -67,7 +72,6 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 - Banana(s): Potassium! +=6 mana. unique passive; consuming a banana in combat leaves a peel. An enemy may slip on it and takes min(20,max_HP * 0.30) damage (as searing damage), slip rates depend on enemy's luck. enemies who are ghosts (or ghost like), can fly, or are death (cough) cannot slip... no feet there baka! Only one peel can exist at a time (till slipped on).
 
 ## consumable fixes:
-
 - Nuts: When deez are sold by merchants, they have a stock of 10 nuts instead of 1 nut... nuts can be bought only in pairs... kek. also will add them to cooks' wares. no more 1 nut at shops!
 - HP & MANA potions: like in store, I feel like they should be bound to the 5th and 6th slot... so close to 6 7. also a little late game buff, heal/regain ~~20~~ > max(flat 15,missing HP/MANA * 0.45). I know the early heal is lower but it matches up with HP & EXP current changes, also either way early game depth(s) adventurers take less damage than on depth 15 and above.
 
