@@ -89,7 +89,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 
 > And changing logic:
 
-- enemy -def reflect: ~~min(11, |Defense| × 0.4)%~~ > min(65, |Defense| × 1.5)% (of flat physical damage received, without bonuses). get your spells (and non physical abilities) out!
+- enemy -def reflect: ~~min(11, |Defense| × 0.4)%~~ > min(65, |Defense| × 1.5)% (of flat physical damage received, without bonuses). get your spells, searing abilities & bombs out!
 
 ## HP & EXP & dying:
 - EXP formula: ~~(enemy difficulty / 10) × INT bonus × max(0.2, 1 − (level − 1) × 0.05) × −Magic penalty~~ > `((35 × intel bonus + depth) // level + min(35, enemy difficulty × 0.75)) × (1 − min(0.15, max(0, −magic) × 0.05))`. Intelligence adds +1% per point to the base 35 (so it matters most early on), and -Magic takes 5% per point, up to -15%, off the total. This way early on leveling up comes quicker in fewer fights. yes I know, quite the math lol but it works.
@@ -102,6 +102,7 @@ Let's have a real chat, a lot of mechanics in the game still don't like to make 
 
 |Name|Corruption|HP|Attack|Defense|Speed|Luck|info|
 |----|----------|--|------|-------|-----|----|----|
-|Cactuseer|0|143|8|-20|0|0|
+|Cactuseer|0|143|8|-20|0|0||
 |Cockatrice|0|66|17|7|17|-8|Event enemy|
-|Shroomling|-1|20|2|8|0|-5|
+|Monkey|0|24|6|12|9|1|unlock-able|
+|Shroomling|1|20|2|5|0|-5||
