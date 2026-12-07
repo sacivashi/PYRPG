@@ -4,10 +4,10 @@
 | |_) |  \ V /  | |_) | | |_) | | |  _ 
 |  __/    | |   |  _ <  |  __/  | |_| |
 |_|       |_|   |_| \_\ |_|      \____|
-                           patch v1.1.5
+                           patch v1.1.2
 ```
 
-# version 1.1.5, where things settle.
+# version 1.1.2, settling things slowly.
 
 Let's make a hasty start and mess things up a little.
 
@@ -20,7 +20,7 @@ Let's make a hasty start and mess things up a little.
 
 ## Incoming:
 
-Let's have a real chat, a lot of mechanics in the game still don't like to make sense or need a change for the better. So examples and the brain storming is initiated! This one might be longer than thought as well even though I said I will dish em out smaller ;w;. but that is why this is a 1.1.5 jump!
+Let's have a real chat, a lot of mechanics in the game still don't like to make sense or need a change for the better. So examples and the brain storming is initiated!
 
 ### Brain mashing stuff: 
 
