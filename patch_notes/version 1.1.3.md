@@ -43,7 +43,7 @@
 ## in this patch:
 - returning to town earlier has better %: `min(70,max(5,70 - depth))% + 8% on each fail`.
 - Passive mana is now actually passive, in fights or not. Every non-fight encounter gives you mana back (int(max mana × 0.10)), and so does every attempt to return to town, succeed or fail, but a little less (int(max mana × 0.08)). And a little more: Hitting an enemy with physical damage grants you int(missing mana * 0.12) mana back per successful hit.
-- Choosing to return to town and failing moves you back `max(0,depth - randint(1,5))` steps, and now says "You make a dash towards town"
+- Choosing to return to town and failing moves back to depth `max(0,your_depth - randint(1,5))` and now says "You make a dash towards town"
 - - Success return or depth 0: "You make it safely into town."
 - - Fail return: "You run back (randint value) steps backwards, yet get blocked by [enemy]!"
 - Dying no longer tells you that your character is permanently dead.
