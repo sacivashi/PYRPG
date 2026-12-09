@@ -25,10 +25,21 @@
 - Trainers... should I say more?
 - The starting screen: loading still makes no sense. You pick "My Adventurers", type your player name from memory, pick a number and then answer "Load or delete?" every single time. For 1.1.3: the second option becomes "Choose Player": "which is your player then?" shows the players, you pick a number, "and your passcode?" (a new thing: set when making a player, players from before set one on their first visit), then "welcome [player]", which obviously shows your adventurers' info (as before), with one line that does it all: L-oad or D-elete an adventurer (example: L Flood / D Flood), or make a new one.
 
+## Some more I thought of:
+- Give +magic some more benefits.
+- Give +Strength some more benefits.
+- Re-evaluate some + stats benefits.
+- Adjust exp a little more (it give a little too much since 1.1.2).
+- Give some over tuned stats a split into characteristics (like intelligence noticing value, into a character perception for example).
+
 ## done in 1.1.2:
 - Gold EXP & dying formulas were changed with haste, leveling up never felt better! But numbers can still be skewed.
 - HP is way more relevant to all adventurers, yes even the ones starting lower than before.
 - Early depth enemies were weakened.
 - Healing and other consumables with special passives were added.
 - Cooks now also sell you things.
-- A small bit of events were added. 
+- A small bit of events were added.
+
+## in this patch:
+- returning to town earlier has better %: `min(70,max(5,70 - depth))% + 8% on each fail`.
+- Mana passive, to actually be passive regardless of fighting or not. Now everything you encounter give you mana back, trying to return to town give you mana back (but a little less). (int(max mana × 0.10) for none fights encounters too. int(max mana × 0.08) after a return town attempt, succeed or fail). and a little more: Hitting an enemy with physical damage grants you int(missing mana * 0.12) mana back per successful hit.
