@@ -39,4 +39,11 @@
 - EXP formula is now better than before, less exp, still more early, lowers late, and gives less for groups. I will keep an eye on it still.
 
 ## in this patch:
-- 
+- Fast travel forwards: Okay so I got the idea for fast travel, fast travel now goes to jumps of fives, you open the fast travel point each time you go at least 5 steps above it (x+5, example: depth 10 fast travel comes after you reach at least depth 15). No scouting needed, an eagle-man follows your journey and delivers the town the info needed.
+- Fast travel back: I think every 30 depth(s) should be a nice point of "we set up a small camp and have another stable here!". I guess you could say it's another encounter of sort. But 100% to happen *shrugs*, costs money to the value as well ofc. Gets you back per 5 depth jumps, up to 0 (town)
+- New fast travel costs, since it goes by 5 jumps: max(3, (5/3) + level + depth * 1.5 - max(charisma * 0.8))
+- Now for the moment you all been waiting for......
+- Are you ready?
+- Are you sure?
+- You better be.
+- Okay, okay, fast travel steed now shows you what depth you can afford with your gold! example: let's say depth 15 at level 5 with 0 charisma costs 29 gold, you have 14 gold. "You can afford going depth 5 with 11 gold!" :D so yeah in case you can afford a depth, you get a "You can afford going depth [x] with [y] gold."
