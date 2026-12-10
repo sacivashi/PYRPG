@@ -49,3 +49,4 @@
 - Dying no longer tells you that your character is permanently dead.
 - - Dying return on x steps back: "Your soul leaves your body to wonder where is the safest place to revive, after a search, it found a place after going back [x] steps."
 - - Dying return on town: "Your soul leaves your body to wonder where is the safest place to revive, after a search, it could't find anywhere safe, so it landed back in town."
+- EXP tone down: ~~((35 × intel bonus + depth) // level + min(35, enemy difficulty × 0.75)) × (1 − min(0.15, max(0, −magic) × 0.05))~~ > (sqrt((30 * depth )) // level + 11) + min(35, max(0.3,intel * 0.1) + enemy difficulty) * (1 - min(0.15,max(0,-magic) * 0.05))
