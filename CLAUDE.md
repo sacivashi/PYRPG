@@ -16,7 +16,7 @@ Must be run from the project root — imports are root-relative.
 pytest
 ```
 
-`tests/` holds the automated suite (436 tests as of this writing). `conftest.py` at the project root holds one autouse fixture (it points `players_json`/`unlocks_json` at temp files and makes `"Tester"` the active player, so no test writes the real saves or unlock progress) — its presence also tells pytest to add the project root to `sys.path` so test files can use the same root-relative imports as the game itself. There's also a GitHub Actions workflow (`.github/workflows/ci.yml`) that runs on push to `master`/`beta-1` and on PRs: it import-checks `game.pyrpg`, `combat.combat`, and `combat.damage_calculator`, then installs `requirements-dev.txt` (which pulls in `requirements.txt`: Rich) and runs `pytest -v`. Beyond the automated suite, testing is still manual too (`python main.py` and play through it).
+`tests/` holds the automated suite (451 tests as of this writing). `conftest.py` at the project root holds one autouse fixture (it points `players_json`/`unlocks_json` at temp files and makes `"Tester"` the active player, so no test writes the real saves or unlock progress) — its presence also tells pytest to add the project root to `sys.path` so test files can use the same root-relative imports as the game itself. There's also a GitHub Actions workflow (`.github/workflows/ci.yml`) that runs on push to `master`/`beta-1` and on PRs: it import-checks `game.pyrpg`, `combat.combat`, and `combat.damage_calculator`, then installs `requirements-dev.txt` (which pulls in `requirements.txt`: Rich) and runs `pytest -v`. Beyond the automated suite, testing is still manual too (`python main.py` and play through it).
 
 ## Working with Patch Notes
 
@@ -155,10 +155,14 @@ Enemies have a parallel negative-stat system documented in `patch_notes/Alpha II
 
 Roles/enemies stats are read via `RolesExtract` (`roles/roles_data.py`) and `get_enemy_stats()` (`enemies/enemies_data.py`), both built on `get_data()` + `read_csv()`. Player saves use `get_data()` + `read_json()`/`write_json()` instead (`util/file_io.py`).
 
+### Returning, Mana & Reviving (v1.1.3)
+
+`return_to_town()` is a dash: `calculate_return_chance()` = `min(70, max(5, 70 - depth)) + 8 * failed_attempts`%. Failing still moves you 1 ~ 5 steps closer (`RETURN_STEPS_BACK`); reaching depth 0 that way counts as making it, otherwise `enter_combat(intro="...blocked by {enemy}!")` (`intro` replaces "A wild X appears!"). Mana comes back outside fights through `_regain_mana(fraction)`: 8% of max on every return attempt, 10% after every passive encounter that didn't turn into a fight (`fight()` counts `fights_started`, which `passive_encounter()` compares). In fights, on top of the 10% per-turn regen, every physical hit that does damage gives `int(missing mana * 0.12)` (`Combat._mana_from_hit()`, from `_hit_enemy`). Dying no longer says "Game Over": `_handle_defeat_respawn()` tells where the soul found a place to revive.
+
 ### HP Formula
 
 Player HP = `level * 3 + abs(Strength) * 0.95 + abs(Defense) * 2.5 + 10` (v1.1.2) — `Player.calculate_hp(stats, level)` in `combat/combat_player.py`, used for both new and loaded players; `max_hp_with_effects()` adds `bonus_hp` (Soup) and the Of growth boon.
 
 ### Rewards & Death (v1.1.2)
 
-Per enemy beaten, with enemy difficulty = sum of its abs stats / 10 (`PYRPG._enemy_difficulty()`) and depth = `distance`: EXP = `((35 * int bonus + depth) // level + min(35, difficulty * 0.75)) * (1 - min(0.15, -magic * 0.05))` (`calculate_exp_reward()`); gold = `int(min(60 + luck * 0.6, (5 + difficulty + depth) * 0.5) + luck * 0.4)` with -Luck counted as 0 (`calculate_gold_reward(enemy)`). Dying costs `max(2, sqrt(level + difficulty + EXP% * 2 + depth) * 0.8)` EXP points, never more than you have (`death_exp_loss()`).
+Per enemy beaten, with enemy difficulty = sum of its abs stats / 10 (`PYRPG._enemy_difficulty()`) and depth = `distance`: EXP = `((sqrt(30 * depth + 100) + max(0.3, Int * 0.8)) // level + min(35, difficulty)) * (1 - min(0.15, -magic * 0.05))` (v1.1.3, `calculate_exp_reward()`: depth and Intelligence are a head start that shrinks with level, the enemy part doesn't); gold = `int(min(60 + luck * 0.6, (5 + difficulty + depth) * 0.5) + luck * 0.4)` with -Luck counted as 0 (`calculate_gold_reward(enemy)`). Dying costs `max(2, sqrt(level + difficulty + EXP% * 2 + depth) * 0.8)` EXP points, never more than you have (`death_exp_loss()`).

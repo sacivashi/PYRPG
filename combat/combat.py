@@ -412,6 +412,9 @@ class Combat:
                 print(f"You take {number(reflected)} reflected damage!")
                 self._check_player_defeated()
 
+        if damage_type == "physical" and dealt > 0:
+            self._mana_from_hit()
+
         if target.hp <= 0:
             # a one-hit kill's flavor line says it better, so it takes the defeat line's place
             defeated = f"The {target.name} is defeated!"
@@ -423,6 +426,16 @@ class Combat:
         elif damage_type == "physical" and target.defending and self.player.is_alive():
             self._maybe_counter(target)
         return dealt
+
+    MANA_PER_HIT = 0.12  # v1.1.3: of missing mana, for every physical hit that does damage
+
+    def _mana_from_hit(self):
+        """A landed physical hit gives back int(missing mana * 0.12): big when you're empty, nothing when full"""
+        missing = self.player.max_mana - self.player.current_mana
+        amount = int(missing * self.MANA_PER_HIT)
+        if amount > 0:
+            self.player.current_mana += amount
+            print(f"The blow steadies your focus. (+{amount} mana)")
 
     def _maybe_counter(self, enemy):
         """v1.1: a defending enemy hit physically strikes back 15% of the time — its usual hit (a -Attack

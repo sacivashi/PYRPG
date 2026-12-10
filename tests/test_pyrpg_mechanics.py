@@ -115,10 +115,14 @@ def test_negative_luck_costs_no_gold():
 
 def test_exp_is_quicker_early_and_slows_with_level():
     game = make_game(Intelligence=0)
-    assert game.calculate_exp_reward("Bandit") == 35 + 4.5                       # (35 + 0) // 1 + 6.0 * 0.75
+    assert game.calculate_exp_reward("Bandit") == 10 + 6.0                       # (sqrt(0 + 100) + 0.3) // 1 + 6.0
     game.player_data.level, game.player_data.distance = 5, 10
-    assert game.calculate_exp_reward("Bandit") == 45 // 5 + 4.5
-    assert game.calculate_exp_reward("Death") == 45 // 5 + 35                    # the enemy part caps at 35
+    assert game.calculate_exp_reward("Bandit") == 4 + 6.0                        # (sqrt(400) + 0.3) // 5 + 6.0
+    assert game.calculate_exp_reward("Death") == 4 + 35                          # the enemy part caps at 35
+
+
+def test_negative_intelligence_counts_as_the_floor_for_exp():
+    assert make_game(Intelligence=-8).calculate_exp_reward("Bandit") == make_game(Intelligence=0).calculate_exp_reward("Bandit")
 
 
 def test_negative_magic_costs_5_percent_exp_per_point_up_to_15():
@@ -131,8 +135,8 @@ def test_negative_magic_costs_5_percent_exp_per_point_up_to_15():
 def test_gear_intelligence_counts_for_exp(monkeypatch):
     game = make_game(Intelligence=0)
     plain = game.calculate_exp_reward("Bandit")
-    with_gear(monkeypatch, Intelligence=50)            # +50% on the base 35 only: 52 instead of 35
-    assert game.calculate_exp_reward("Bandit") == plain + 17
+    with_gear(monkeypatch, Intelligence=50)            # 50 * 0.8 = 40 on the base: (10 + 40) // 1 instead of 10
+    assert game.calculate_exp_reward("Bandit") == plain + 40
 
 
 def test_gear_that_pushes_magic_negative_triggers_the_exp_penalty(monkeypatch):

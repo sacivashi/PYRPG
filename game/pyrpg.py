@@ -172,8 +172,15 @@ class PYRPG:
         row = roll_wild_encounter(self)
         if row is None:
             return False
+        fights_before = getattr(self, "fights_started", 0)
         run_encounter(self, row)
+        # v1.1.3: passive mana outside fights. An encounter that turned into a fight (a Mimic, the
+        # trap door's basement...) already had the fight's own per-turn regen.
+        if getattr(self, "fights_started", 0) == fights_before and not self.player_data.in_town:
+            self._regain_mana(self.ENCOUNTER_MANA)
         return True
+
+    ENCOUNTER_MANA = 0.10  # of max mana, after every non-fight encounter out there
 
     def town_encounter(self):
         """On the way back into town: the town rows of encounters.csv (Halt!). Returns True if one happened."""
@@ -238,24 +245,51 @@ class PYRPG:
         self.events.emit("fast_travel", depth=depth)
         input("\nPress Enter to continue...")
 
+    RETURN_BASE = 70           # v1.1.3: min(70, max(5, 70 - depth))% + 8% per failed attempt
+    RETURN_FLOOR = 5
+    RETURN_PER_FAIL = 8
+    RETURN_STEPS_BACK = (1, 5)  # a failed dash still gets you this many steps closer
+    RETURN_MANA = 0.08          # of max mana, every attempt, made it or not
+
+    def calculate_return_chance(self):
+        """min(70, max(5, 70 - depth))% + 8% per failed attempt this trip, up to 100"""
+        base = min(self.RETURN_BASE, max(self.RETURN_FLOOR, self.RETURN_BASE - self.player_data.distance))
+        return min(100, base + self.player_data.failed_attempts * self.RETURN_PER_FAIL)
+
     def return_to_town(self):
-        """Attempt to return to town; failing raises the odds for the next attempt but triggers combat"""
-        return_chance = min(100, max(0, 30 - self.player_data.distance) + self.player_data.failed_attempts * 10)
+        """Dash back towards town. Failing still gets you 1 ~ 5 steps closer (reaching depth 0 is
+        making it after all), but something blocks the way; the next attempt's odds go up."""
+        return_chance = self.calculate_return_chance()
         roll = random.randint(1, 100)
 
-        print(f"\nYou attempt to return to town... ({return_chance}% chance of success)")
+        print(f"\nYou make a dash towards town... ({return_chance}% chance of success)")
+        self._regain_mana(self.RETURN_MANA)
 
-        if roll <= return_chance:
-            print("You make it back to town safely!")
-            self.player_data.in_town = True
-            self.player_data.distance = 0
-            self.player_data.failed_attempts = 0
-            if not self.town_encounter():
-                input("\nPress Enter to continue...")
-        else:
-            print("You lose your way and are ambushed!")
-            self.player_data.failed_attempts += 1
-            self.enter_combat()
+        if roll > return_chance:
+            steps = min(self.player_data.distance, random.randint(*self.RETURN_STEPS_BACK))
+            self.player_data.distance -= steps
+            if self.player_data.distance > 0:
+                self.player_data.failed_attempts += 1
+                self.enter_combat(intro=f"You run back {steps} step{'s' if steps != 1 else ''}, "
+                                        f"yet get blocked by {{enemy}}!")
+                return
+
+        print("You make it safely into town.")
+        self.player_data.in_town = True
+        self.player_data.distance = 0
+        self.player_data.failed_attempts = 0
+        if not self.town_encounter():
+            input("\nPress Enter to continue...")
+
+    def _regain_mana(self, fraction):
+        """Passive mana outside fights: int(max mana * fraction), capped at max. Returns the amount."""
+        max_mana = self._max_mana()
+        current = self._current_mana()
+        amount = min(max_mana - current, int(max_mana * fraction))
+        if amount > 0:
+            self.player_data.mana = current + amount
+            print(f"+{amount} mana ({self.player_data.mana}/{max_mana} MP)")
+        return max(0, amount)
 
     TOWN_RESPAWN_CHANCE = 55
     DEATH_GOLD_LOSS = 0.15
@@ -308,13 +342,16 @@ class PYRPG:
         if self.player_data.distance <= 0 or random.randint(1, 100) <= self.TOWN_RESPAWN_CHANCE:
             self.player_data.in_town = True
             self.player_data.distance = 0
-            print(f"Game Over! You wake up back in town with {self.player_data.hp}/{self.player_data.max_hp} HP.")
+            print("Your soul leaves your body to wander where the safest place to revive is. After a search, "
+                  "it couldn't find anywhere safe, so it landed back in town.")
+            print(f"You wake up with {self.player_data.hp}/{self.player_data.max_hp} HP.")
             say("town_revival", name=self.player_data.name)
         else:
             knockback = random.randint(1, self.player_data.distance)
             self.player_data.distance -= knockback
-            print(f"Game Over! You're dragged backward {knockback} steps and wake up still "
-                  f"out in the wild, at distance {self.player_data.distance}, with "
+            print(f"Your soul leaves your body to wander where the safest place to revive is. After a search, "
+                  f"it found a place after going back {knockback} step{'s' if knockback != 1 else ''}.")
+            print(f"You wake up at distance {self.player_data.distance} with "
                   f"{self.player_data.hp}/{self.player_data.max_hp} HP.")
 
     REST_COST = 10
@@ -465,9 +502,10 @@ class PYRPG:
         print(f"  Price: {self._shop_price(price)} gold")
         input("\nPress Enter to continue...")
 
-    def enter_combat(self, flavor=None, instead=None):
+    def enter_combat(self, flavor=None, instead=None, intro=None):
         """Start a combat encounter. `flavor`: a util/flavor.py moment to (maybe) say first, with the
-        enemy's name; `instead`: the plain line to print when the flavor line doesn't come up"""
+        enemy's name; `instead`: the plain line to print when the flavor line doesn't come up.
+        `intro`: a line with an {enemy} slot ("...blocked by {enemy}!") said in place of "A wild X appears!"."""
         depth = self.player_data.distance
         enemy_name = get_encounter_enemy(self._player_power(), depth)
         group_size = 1 if enemy_name == DEATH else roll_group_size(depth)
@@ -475,6 +513,10 @@ class PYRPG:
             say(flavor, instead=instead, enemy=enemy_name, name=self.player_data.name)
         if enemy_name == DEATH:
             print("\nThe air goes cold. Death has come for you...")
+        elif intro:
+            who = (f"a group of {group_size} {enemy_name}s" if group_size > 1
+                   else f"{'an' if enemy_name[0].lower() in 'aeiou' else 'a'} {enemy_name}")
+            print("\n" + intro.format(enemy=who))
         elif group_size > 1:
             print(f"\nA group of {group_size} {enemy_name}s appears!")
         else:
@@ -488,6 +530,7 @@ class PYRPG:
         `surprise`: every enemy acts first. `scaling`: flat bonus to the enemy's positive stats
         (Mimics, thief merchants). `on_victory`: extra payout, run after the usual rewards.
         `ambush`: the other way round from `surprise` — you act before every enemy."""
+        self.fights_started = getattr(self, "fights_started", 0) + 1
         # Auto-save before risky combat
         self.auto_save_player_state()
 
@@ -884,18 +927,23 @@ class PYRPG:
         return int(min(self.GOLD_CAP + luck * 0.6, base) + luck * 0.4)
 
     LEVEL_UP_POINTS = 5
-    EXP_BASE = 35
+    EXP_DEPTH_WEIGHT = 30
+    EXP_DEPTH_START = 100
+    EXP_INT_WEIGHT = 0.8
+    EXP_INT_FLOOR = 0.3
     EXP_ENEMY_CAP = 35
 
     def calculate_exp_reward(self, enemy_name):
-        """v1.1.2, EXP (as % toward next level) per enemy beaten:
-        ((35 * intel bonus + depth) // level + min(35, enemy difficulty * 0.75)) * (1 - min(0.15, -magic * 0.05)).
-        Intelligence adds 1% per point to the base 35 (so it matters most early on); -Magic takes 5%
-        per point, up to 15%, off the total."""
+        """v1.1.3, EXP (as % toward next level) per enemy beaten:
+        ((sqrt(30 * depth + 100) + max(0.3, intel * 0.8)) // level + min(35, enemy difficulty))
+        * (1 - min(0.15, |-Magic| * 0.05)).
+        Depth and Intelligence are a head start that shrinks as you level; the enemy part doesn't,
+        so tough fights stay worth more. -Magic takes 5% per point, up to 15%, off the total."""
         stats = self._effective_stats()
-        int_bonus = 1 + max(0, stats.get('Intelligence', 0)) * 0.01
-        base = (self.EXP_BASE * int_bonus + self.player_data.distance) // max(1, self.player_data.level)
-        enemy_part = min(self.EXP_ENEMY_CAP, self._enemy_difficulty(enemy_name) * 0.75)
+        intel = max(self.EXP_INT_FLOOR, stats.get('Intelligence', 0) * self.EXP_INT_WEIGHT)
+        depth_part = math.sqrt(self.EXP_DEPTH_WEIGHT * max(0, self.player_data.distance) + self.EXP_DEPTH_START)
+        base = (depth_part + intel) // max(1, self.player_data.level)
+        enemy_part = min(self.EXP_ENEMY_CAP, self._enemy_difficulty(enemy_name))
         magic_cut = min(0.15, max(0, -stats.get('Magic', 0)) * 0.05)
         return (base + enemy_part) * (1 - magic_cut)
 
