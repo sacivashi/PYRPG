@@ -46,4 +46,4 @@
 - Are you ready?
 - Are you sure?
 - You better be.
-- Okay, okay, fast travel steed now shows you what depth you can afford with your gold! example: let's say depth 15 at level 5 with 0 charisma costs 29 gold, you have 14 gold. "You can afford going depth 5 with 14 gold." :D so yeah in case you can afford a depth that isn't the deepest, you get a "You can afford going depth [x] with [y] gold."
+- Okay, okay, fast travel steed now shows you what depth you can afford with your gold! example: let's say depth 15 at level 5 with 0 charisma costs 29 gold, you have 22 gold. "You can afford going depth 5 with 16 gold." :D so yeah in case you can afford a depth that isn't the deepest, you get a "You can afford going depth [x] with [y] gold."
