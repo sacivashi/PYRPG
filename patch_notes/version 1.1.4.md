@@ -41,7 +41,7 @@
 ## in this patch:
 - Fast travel forwards: Okay so I got the idea for fast travel, fast travel now goes to jumps of fives, you open the fast travel point each time you go at least 5 steps above it (x+5, example: depth 10 fast travel comes after you reach at least depth 15). No scouting needed, an eagle-man follows your journey and delivers the town the info needed.
 - Fast travel back: I think every 30 depth(s) should be a nice point of "we set up a small camp and have another stable here!". I guess you could say it's another encounter of sort. But 100% to happen *shrugs*, costs money to the value as well ofc. Gets you back per 5 depth jumps, up to 0 (town) of course, you can choose not to go back. "You reached a steed point, you can pay to travel back"
-- New fast travel costs, since it goes by 5 jumps: max(3, (5/3) + level + depth * 1.5 - charisma * 0.8)
+- New fast travel costs, since it goes by 5 jumps: max(5, 8 + depth * 1.2 + depth**2 / 200 + level × 0.5 − charisma × 0.8)
 - Now for the moment you all been waiting for......
 - Are you ready?
 - Are you sure?
