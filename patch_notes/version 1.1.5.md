@@ -43,7 +43,7 @@ I am about sure we can hit what is left from the list. Lets go!
 
 - The starting screen: Yes I know the whole json wiping was done not long ago. But I have to add more to it for next starting screen remake to work.
 
-> json levels, hopefully for the last time lol. Adding passcode system... example:
+> json levels, hopefully for the last time lol. Adding passcode system example:
 
 ```
 {
@@ -80,4 +80,44 @@ I am about sure we can hit what is left from the list. Lets go!
     }
 }
 }
+```
+## New start, fresh as a rotten tomato...wait:
+
+    - Starting options will now be: 1. New Player, 2. Continue, 3. Exit , ? - Updates.
+
+```
+ ____   __   __  ____    ____     ____ 
+|  _ \  \ \ / / |  _ \  |  _ \   / ___|
+| |_) |  \ V /  | |_) | | |_) | | |  _ 
+|  __/    | |   |  _ <  |  __/  | |_| |
+|_|       |_|   |_| \_\ |_|      \____|
+                           patch v1.1.5
+
+[1] New Player  [2] Continue    [3] Exit
+
+(respond ? to check what is new)
+```
+    
+- What more? I make things a bit more animated, like transitions and small little fun things.
+
+> Choices, gotta love em, like mcdonald's.. is it obvious I am hungry?
+
+- New player:
+
+    - Stays about the same, only change is:
+```
+You chose to create a new user.
+To start you off, please input a name to save your adventures behind
+your name?:
+
+abc
+
+Welcome abc, let's make a unique passcode you'll remember:
+
+doingyourmom
+
+Now for your adventurer.
+A new adventure rises in the dawn for abc, what shall the adventurer name be?
+
+poopypants
 ```

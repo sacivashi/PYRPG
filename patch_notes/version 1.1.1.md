@@ -53,7 +53,7 @@ Please choose an option:
 ```
 
 > "New Player"
-- I want this part to change this part to prompt you to input a name the player will use along all their saved adventures, like example:
+- I want this part to change to prompt you to input a name the player will use along all their saved adventures, like example:
 ```
 You chose to create a new user.
 To start you off, please input a name to save your adventures behind
