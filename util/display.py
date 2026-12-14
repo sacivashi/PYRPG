@@ -252,9 +252,61 @@ def table(headers, rows, title=None):
     return "\n".join(out)
 
 
+BANNER_STYLE = "bold bright_magenta"
+SWEEP_DELAY = 0.015   # seconds per column of the banner's sweep
+SCROLL_DELAY = 0.04   # seconds per line of a scroll
+
+
+def _banner_parts(version):
+    art = BANNER.strip("\n").splitlines()
+    width = max(len(line) for line in art)
+    return art, f"patch v{version}".rjust(width)
+
+
 def banner(version):
     """The title screen's PYRPG, with the version under its right edge"""
-    art = BANNER.strip("\n")
-    width = max(len(line) for line in art.splitlines())
-    tag = f"v{version}".rjust(width)
-    return (paint(art, "bold bright_magenta") + "\n" + paint(tag, "grey50")) if ENABLED else f"{art}\n{tag}"
+    art, tag = _banner_parts(version)
+    art = "\n".join(art)
+    return (paint(art, BANNER_STYLE) + "\n" + paint(tag, "grey50")) if ENABLED else f"{art}\n{tag}"
+
+
+def draw_banner(version):
+    """v1.1.5: the banner drawn by a left-to-right sweep, every row growing together, then the
+    version. Any key finishes it at once. Without color (tests, pipes) it's just printed."""
+    if not ENABLED:
+        print(banner(version))
+        return
+    import time
+    from util.keys import key_pressed
+    art, tag = _banner_parts(version)
+    width = max(len(line) for line in art)
+    out = sys.__stdout__
+    out.write("\n" * len(art))
+    for column in range(1, width + 1):
+        if key_pressed():
+            column = width
+        out.write(f"\x1b[{len(art)}A")  # back up to the banner's first row
+        for line in art:
+            out.write("\r\x1b[2K" + paint(line[:column], BANNER_STYLE) + "\n")
+        out.flush()
+        if column == width:
+            break
+        time.sleep(SWEEP_DELAY)
+    print(paint(tag, "grey50"))
+
+
+def scroll(lines):
+    """v1.1.5: print lines one at a time, so the screen rolls up like credits. Any key prints the
+    rest at once. Without color it's just printed."""
+    if not ENABLED:
+        print("\n".join(lines))
+        return
+    import time
+    from util.keys import key_pressed
+    skipping = False
+    for line in lines:
+        print(line)
+        sys.stdout.flush()
+        skipping = skipping or key_pressed()
+        if not skipping:
+            time.sleep(SCROLL_DELAY)

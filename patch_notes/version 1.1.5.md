@@ -38,9 +38,6 @@
 
 
 ## in this patch:
-
-I am about sure we can hit what is left from the list. Lets go!
-
 - The starting screen: Yes I know the whole json wiping was done not long ago. But I have to add more to it for next starting screen remake to work, but the good news is... wiping is not needed this time c;.
 
 > json levels, hopefully for the last time lol. Adding passcode system example:
@@ -98,7 +95,7 @@ I am about sure we can hit what is left from the list. Lets go!
 (respond ? to check what is new)
 ```
     
-- What more? I make things a bit more animated, like transitions and small little fun things.
+- What more? I will make things a bit more animated, like transitions and small little fun things.
 
 > Choices, gotta love em, like mcdonald's.. is it obvious I am hungry?
 
@@ -128,9 +125,6 @@ A new adventure rises in the dawn for abc, what shall the adventurer name be?
 poopypants
 ```
 - What if it is not okay (aka doesn't match)?
-- New player:
-
-    - Stays about the same, only change is:
 ```
 You chose to create a new user.
 To start you off, please input a name to save your adventures behind
@@ -193,7 +187,6 @@ which is your player then (empty to return)?
 Your user has no passcode it seems, let's make one.
 
 (from here it's the same flow as New player passcode).
-
 ```
 
 ### Player with passcode but their brain stinky :
@@ -267,4 +260,3 @@ Returning to title screen.
 ```
 (same as creating adventurer before, just moved to reacting with N.)
 ```
-

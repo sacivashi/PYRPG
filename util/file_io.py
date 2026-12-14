@@ -42,6 +42,7 @@ def _get_config_value(node_name):
         "unlocks_csv": "data/unlocks.csv",
         "players_json": "data/players.json",
         "unlocks_json": "data/unlocks.json",
+        "whats_new_md": "data/whats_new.md",
     }
     return defaults.get(node_name.lower())
 

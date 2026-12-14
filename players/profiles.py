@@ -1,8 +1,13 @@
 """Players (v1.1.1): the person playing, who owns adventurers and unlock progress.
 
 data/players.json:
-    {"Players": {"Raz": {"Adventurers": [{...PlayerData...}, ...],
+    {"Players": {"Raz": {"Passcode": "<scrambled>",
+                         "Adventurers": [{...PlayerData...}, ...],
                          "Unlocks": {"progress": {...}, "unlocked": [...]}}}}
+
+v1.1.5: each player has a passcode, kept scrambled (a courtesy lock for a shared computer, not real
+security). Players from before have none until they set one on their next visit. A forgotten one
+is fixed outside the game: delete the player's "Passcode" line and they set a new one next time.
 
 Player and adventurer names aren't case sensitive: they're found whatever the case, and always
 shown the way they were first written. Two players can each have an adventurer called Bee.
@@ -13,6 +18,7 @@ all go to them. With nobody active, unlock progress is kept in memory only.
 Saves from before players existed ({"players": [...]}) are moved aside, never read:
 archive_old_saves() renames them to players_old.json, along with the old shared unlocks.json.
 """
+import hashlib
 import os
 
 from util.file_io import get_data, read_json, write_json
@@ -57,6 +63,37 @@ def create_player(name):
     players[name] = {"Adventurers": [], "Unlocks": {"progress": {}, "unlocked": []}}
     _write_all(players)
     return name
+
+
+def player_list():
+    """[(stored name, number of adventurers)] in the order they were made"""
+    return [(name, len(profile.get("Adventurers", []))) for name, profile in load_all().items()]
+
+
+# --- passcodes (v1.1.5) --------------------------------------------------------------------------------
+
+PASSCODE = "Passcode"
+
+
+def scramble(code):
+    """What gets stored instead of the passcode itself"""
+    return hashlib.sha256(("pyrpg:" + code).encode("utf-8")).hexdigest()
+
+
+def has_passcode(name):
+    stored = find_player(name)
+    return bool(stored and load_all()[stored].get(PASSCODE))
+
+
+def set_passcode(name, code):
+    players = load_all()
+    _profile(players, name)[PASSCODE] = scramble(code)
+    _write_all(players)
+
+
+def check_passcode(name, code):
+    stored = find_player(name)
+    return bool(stored) and load_all()[stored].get(PASSCODE) == scramble(code)
 
 
 def _profile(players, name):
