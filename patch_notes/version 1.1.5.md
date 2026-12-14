@@ -176,7 +176,7 @@ Welcome back [player], let's approve it is you, what is your passcode?
 
 doingyourmom (shown as ************)
 
-which adventurer shall we touch? type the action, then space & adventurer name to make it (L = Load, D = Delete)
+which adventurer shall we touch? type the action, then space & adventurer name to make it (L = Load, D = Delete, N = create a new adventurer)
 [list of adventurer names and states]
 
 L poopypants
@@ -186,10 +186,85 @@ L poopypants
 
 ```
 which is your player then (empty to return)?
+1: playerplayerlastpatchnopass
 
-lastpatchesplayerwhosuddenlyhasnopass
+1
 
 Your user has no passcode it seems, let's make one.
 
 (from here it's the same flow as New player passcode).
+
+```
+
+### Player with passcode but their brain stinky :
+```
+which is your player then (empty to return)?
+[numbered list of existing players to choose]
+
+1
+
+Welcome back [player], let's approve it is you, what is your passcode?
+
+let's say it's buffalo_wings, but I don't remember:
+
+****
+
+That's not it, you have two more attempts:
+
+*****
+
+That's not it, one more attempt:
+******
+
+Seems like you are not [player].
+returning to title
+
+OR
+That's not it, you have two more attempts:
+*************
+
+Seems okay
+
+(rest of flow)
+```
+
+### Deletion:
+```
+D poopypants
+
+are you sure? (y/n)
+
+n
+
+which adventurer....
+
+OR
+
+y
+
+poopypants was swallowed for eternity
+
+which adventurer....
+
+OR, no adventurers cases:
+
+It seems like your adventurers all got swallowed.. *burps*.
+Shall we create a new? (y/n)
+
+y
+
+A new adventure rises in the dawn for player's name, what shall the adventurer name be?
+
+OR
+
+n
+
+Returning to title screen.
+```
+
+### N:
+
+```
+(same as creating adventurer before, just moved to reacting with N.)
+```
 
