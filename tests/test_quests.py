@@ -312,12 +312,13 @@ def test_a_save_from_before_quests_csv_still_counts_as_done(monkeypatch):
 # --- "use" quests and perk rewards (Fast Travel System) -----------------------------------
 
 def test_fast_travelling_completes_the_quest_and_the_perk_makes_the_next_trip_free(monkeypatch):
-    game = make_game(depth_reached=10, gold=100, accepted_quests=["fast_travel_system"])
+    game = make_game(depth_reached=15, gold=100, accepted_quests=["fast_travel_system"])
     number = board_number(game, "fast_travel_system")
     replies(monkeypatch, "10", "", number, "1", "", "", "10", "")  # travel, enter, open quest, claim, enter, leave, travel, enter
+    fare = game.fast_travel_cost(10)
 
-    game.fast_travel()                                    # paid trip: 25 gold, counts for the quest
-    assert game.player_data.gold == 75
+    game.fast_travel()                                    # paid trip, counts for the quest
+    assert game.player_data.gold == 100 - fare
     assert game.player_data.quest_flags["fast_travel_system"] == 1
 
     game.player_data.in_town = True
@@ -326,7 +327,7 @@ def test_fast_travelling_completes_the_quest_and_the_perk_makes_the_next_trip_fr
     assert game.player_data.perks == ["free_fast_travel"]
 
     game.fast_travel()                                    # free trip uses the perk up
-    assert game.player_data.gold == 75
+    assert game.player_data.gold == 100 - fare
     assert game.player_data.perks == []
 
 

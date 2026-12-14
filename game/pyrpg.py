@@ -142,10 +142,14 @@ class PYRPG:
 
     def explore(self):
         """Venture further out, increasing distance from town, and risk a combat encounter"""
-        if not self._high_step_back():
+        stepped_forward = not self._high_step_back()
+        if stepped_forward:
             self.player_data.distance += 1
         self.player_data.depth_reached = max(self.player_data.depth_reached, self.player_data.distance)
         self.events.emit("explore", distance=self.player_data.distance)
+        if stepped_forward and self.player_data.distance % self.CAMP_EVERY == 0:
+            self.camp()  # v1.1.4: the camp is this step's encounter
+            return
         if not self.passive_encounter():
             self.enter_combat()
 
@@ -193,56 +197,121 @@ class PYRPG:
 
     FREE_FAST_TRAVEL = "free_fast_travel"
 
-    @staticmethod
-    def fast_travel_cost(depth):
-        """int(5 * depth * 0.5) gold — deeper jumps cost more"""
-        return int(5 * depth * 0.5)
+    CHECKPOINT_STEP = 5  # v1.1.4: fast travel stops every 5 depths...
+    CHECKPOINT_LEAD = 5  # ...and one opens once you've been at least 5 past it
+    CAMP_EVERY = 30      # a camp with a stable back, every 30 depths
+    MIN_RIDE_COST = 5
+
+    def fast_travel_cost(self, depth):
+        """v1.1.4: max(5, 8 + depth * 1.2 + depth² / 200 + level * 0.5 - Charisma * 0.8) gold. `depth` is how
+        far the ride goes: the checkpoint going out, the distance covered riding back from a camp."""
+        charisma = self._effective_stats().get(CHARISMA, 0)
+        cost = 8 + depth * 1.2 + depth ** 2 / 200 + self.player_data.level * 0.5 - charisma * 0.8
+        return int(max(self.MIN_RIDE_COST, cost))
+
+    def open_checkpoints(self):
+        """Every multiple of 5 you've been at least 5 past: depth reached 23 opens 5, 10 and 15.
+        The eagle-man who follows your journey tells the stable."""
+        last = self.player_data.depth_reached - self.CHECKPOINT_LEAD
+        return list(range(self.CHECKPOINT_STEP, last + 1, self.CHECKPOINT_STEP))
+
+    def _ride_menu(self, destinations, ride_length):
+        """Print each destination with its price, plus what your gold reaches if it isn't the furthest.
+        Returns {destination: cost}."""
+        free = self.FREE_FAST_TRAVEL in self.player_data.perks
+        prices = {d: (0 if free else self.fast_travel_cost(ride_length(d))) for d in destinations}
+        print(f"Gold: {self.player_data.gold}" + ("  (your next trip is free!)" if free else ""))
+        for d in destinations:
+            print(f"  [{d}] {'Town' if d == 0 else f'Depth {d}'}: {prices[d]} gold")
+        affordable = [d for d in destinations if prices[d] <= self.player_data.gold]
+        furthest = max(destinations, key=ride_length)
+        if not affordable:
+            cheapest = min(destinations, key=prices.get)
+            print(f"You can't afford any ride yet ({'town' if cheapest == 0 else f'depth {cheapest}'} "
+                  f"costs {prices[cheapest]} gold).")
+        elif furthest not in affordable:
+            best = max(affordable, key=ride_length)
+            print(f"You can afford going {'to town' if best == 0 else f'depth {best}'} with {prices[best]} gold.")
+        return prices
+
+    def _pick_ride(self, prices, prompt):
+        """Ask for a destination from `prices`. Returns (destination, cost) or None for cancel/invalid/too poor."""
+        choice = input(prompt).strip()
+        if choice == "":
+            return None
+        try:
+            destination = int(choice)
+        except ValueError:
+            destination = None
+        if destination not in prices:
+            print("Invalid choice.")
+            input("\nPress Enter to continue...")
+            return None
+        cost = prices[destination]
+        if self.player_data.gold < cost:
+            print(f"That ride costs {cost} gold, but you only have {self.player_data.gold}.")
+            input("\nPress Enter to continue...")
+            return None
+        return destination, cost
+
+    def _pay_for_ride(self, cost):
+        """Take the fare, or the free-trip perk if you have one. Returns the line to say about paying."""
+        if self.FREE_FAST_TRAVEL in self.player_data.perks:
+            self.player_data.perks.remove(self.FREE_FAST_TRAVEL)
+            return "Your free trip pass covers the ride"
+        self.player_data.gold -= cost
+        return f"You pay {cost} gold"
 
     def fast_travel(self):
-        """Pay gold to jump straight to any depth up to the deepest one ever reached"""
-        reached = self.player_data.depth_reached
-        if reached < 1:
-            print("\nYou haven't ventured out yet — there's nowhere to fast travel to.")
+        """Ride out to a checkpoint (every 5 depths, opened once you've been 5 past it)"""
+        checkpoints = self.open_checkpoints()
+        if not checkpoints:
+            print(f"\nThe stable has nowhere to take you yet. Reach depth "
+                  f"{self.CHECKPOINT_STEP + self.CHECKPOINT_LEAD} and the eagle-man will tell them about depth "
+                  f"{self.CHECKPOINT_STEP}.")
             input("\nPress Enter to continue...")
             return
 
         print(f"\n=== Fast Travel ===")
-        print(f"Gold: {self.player_data.gold}")
-        if self.FREE_FAST_TRAVEL in self.player_data.perks:
-            print(f"Deepest depth reached: {reached} (your next trip is free!)")
-        else:
-            print(f"Deepest depth reached: {reached} "
-                  f"(depth 1 costs {self.fast_travel_cost(1)} gold, depth {reached} costs {self.fast_travel_cost(reached)})")
-        choice = input(f"Travel to which depth? (1-{reached}, 0 to cancel): ").strip()
-
-        try:
-            depth = int(choice)
-        except ValueError:
-            depth = -1
-        if depth == 0:
+        print(f"Deepest depth reached: {self.player_data.depth_reached}")
+        prices = self._ride_menu(checkpoints, ride_length=lambda d: d)
+        picked = self._pick_ride(prices, "Travel to which depth? (Enter to cancel): ")
+        if picked is None:
             return
-        if depth < 1 or depth > reached:
-            print("Invalid depth.")
-            input("\nPress Enter to continue...")
-            return
+        depth, cost = picked
 
-        free_trip = self.FREE_FAST_TRAVEL in self.player_data.perks
-        cost = 0 if free_trip else self.fast_travel_cost(depth)
-        if self.player_data.gold < cost:
-            print(f"Traveling to depth {depth} costs {cost} gold, but you only have {self.player_data.gold}.")
-            input("\nPress Enter to continue...")
-            return
-
-        self.player_data.gold -= cost
+        paid = self._pay_for_ride(cost)
         self.player_data.in_town = False
         self.player_data.distance = depth
         self.player_data.failed_attempts = 0
-        if free_trip:
-            self.player_data.perks.remove(self.FREE_FAST_TRAVEL)
-            print(f"Your free trip takes you to depth {depth} at no cost!")
-        else:
-            print(f"You pay {cost} gold and arrive at depth {depth}.")
+        print(f"{paid} and arrive at depth {depth}.")
         self.events.emit("fast_travel", depth=depth)
+        input("\nPress Enter to continue...")
+
+    def camp(self):
+        """Every 30 depths: a small camp with a stable that rides you back, by checkpoints, as far as
+        town. You pay for the distance ridden; you can always say no and keep going."""
+        here = self.player_data.distance
+        print(f"\nYou reach a small camp at depth {here}. Someone has set up a stable here!")
+        print("You reached a steed point, you can pay to travel back.")
+        self._regain_mana(self.ENCOUNTER_MANA)
+        destinations = list(range(here - self.CHECKPOINT_STEP, -1, -self.CHECKPOINT_STEP))
+        prices = self._ride_menu(destinations, ride_length=lambda d: here - d)
+        picked = self._pick_ride(prices, "Ride back to where? (Enter to stay): ")
+        if picked is None:
+            print("You thank the stable hands and press on.")
+            input("\nPress Enter to continue...")
+            return
+        destination, cost = picked
+
+        paid = self._pay_for_ride(cost)
+        self.player_data.distance = destination
+        self.player_data.failed_attempts = 0
+        if destination == 0:
+            self.player_data.in_town = True
+            print(f"{paid} and ride all the way back to town.")
+        else:
+            print(f"{paid} and ride back to depth {destination}.")
         input("\nPress Enter to continue...")
 
     RETURN_BASE = 70           # v1.1.3: min(70, max(5, 70 - depth))% + 8% per failed attempt
