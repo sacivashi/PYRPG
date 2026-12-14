@@ -41,7 +41,7 @@
 
 I am about sure we can hit what is left from the list. Lets go!
 
-- The starting screen: Yes I know the whole json wiping was done not long ago. But I have to add more to it for next starting screen remake to work.
+- The starting screen: Yes I know the whole json wiping was done not long ago. But I have to add more to it for next starting screen remake to work, but the good news is... wiping is not needed this time c;.
 
 > json levels, hopefully for the last time lol. Adding passcode system example:
 
@@ -81,7 +81,7 @@ I am about sure we can hit what is left from the list. Lets go!
 }
 }
 ```
-## New start, fresh as a rotten tomato...wait:
+# New start, fresh as a rotten tomato...wait:
 
     - Starting options will now be: 1. New Player, 2. Continue, 3. Exit , ? - Updates.
 
@@ -102,6 +102,32 @@ I am about sure we can hit what is left from the list. Lets go!
 
 > Choices, gotta love em, like mcdonald's.. is it obvious I am hungry?
 
+### New Player:
+
+    - Stays about the same, only change is:
+```
+You chose to create a new user.
+To start you off, please input a name to save your adventures behind
+your name?:
+
+abc
+
+Welcome abc, let's make a passcode you'll remember:
+
+doingyourmom (will be hidden like ********)
+
+and again, for approval:
+
+************
+
+Seems okay.
+
+Now for your adventurer.
+A new adventure rises in the dawn for abc, what shall the adventurer name be?
+
+poopypants
+```
+- What if it is not okay (aka doesn't match)?
 - New player:
 
     - Stays about the same, only change is:
@@ -112,12 +138,58 @@ your name?:
 
 abc
 
-Welcome abc, let's make a unique passcode you'll remember:
+Welcome abc, let's make a passcode you'll remember:
 
-doingyourmom
+doingyourmom (will be hidden like ********)
+
+and again, for approval:
+
+************
+
+These don't match.. let's try that again, make a passcode you'll remember:
+
+********
+
+and again, for approval:
+
+********
+
+Seems okay.
 
 Now for your adventurer.
 A new adventure rises in the dawn for abc, what shall the adventurer name be?
 
 poopypants
 ```
+
+### Continue:
+
+This is where things change the most!
+
+```
+which is your player then (empty to return)?
+[numbered list of existing players to choose]
+
+1
+
+Welcome back [player], let's approve it is you, what is your passcode?
+
+doingyourmom (shown as ************)
+
+which adventurer shall we touch? type the action, then space & adventurer name to make it (L = Load, D = Delete)
+[list of adventurer names and states]
+
+L poopypants
+```
+
+### Player with no passcode from last patches:
+
+```
+which is your player then (empty to return)?
+
+lastpatchesplayerwhosuddenlyhasnopass
+
+Your user has no passcode it seems, let's make one.
+
+(from here it's the same flow as New player passcode).
+
