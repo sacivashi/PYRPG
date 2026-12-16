@@ -524,3 +524,41 @@ def test_checking_food_says_what_it_does(capsys):
     assert "Heals 7 HP. Every third one you eat: +1 Strength for good." in capsys.readouterr().out
     for name in consumables.FOODS:
         assert consumables.describe(name), name
+
+
+# --- your own lists: potions are 5 and 6 there too ---------------------------------------------------
+
+def test_potions_are_5_and_6_in_your_loot_when_there_is_enough_else():
+    names = ["Mana potion", "Bomb", "Health potion", "Nuts", "Dagger", "Timer", "Scroll"]
+    assert list(consumables.numbered(names).values()) == ["Bomb", "Nuts", "Dagger", "Timer", "Health potion",
+                                                          "Mana potion", "Scroll"]
+    assert consumables.numbered(["Mana potion", *"abcdef"])[6] == "Mana potion"
+
+
+def test_with_fewer_items_potions_come_last_without_gaps():
+    assert consumables.numbered(["Mana potion", "Health potion", "Bomb"]) == {
+        1: "Bomb", 2: "Health potion", 3: "Mana potion"}
+    assert consumables.numbered(["Mana potion"]) == {1: "Mana potion"}
+    assert list(consumables.numbered(list("abcdef"))) == [1, 2, 3, 4, 5, 6]
+
+
+def test_the_loot_menu_uses_the_potion_numbers(monkeypatch, capsys):
+    game = make_game(loot=["Health potion", "Bomb", "Nuts", "Timer", "Dagger", "Scroll"])
+    replies(monkeypatch, "c5", "", "5", "", "0")
+    game.manage_loot()
+    assert "[5] Health potion" in capsys.readouterr().out
+    assert "Health potion" not in game.player_data.loot
+
+
+def test_fights_use_the_potion_numbers(monkeypatch):
+    combat = Combat(make_game(loot=["Mana potion", "Nuts"]).player_data, "Slime")
+    replies(monkeypatch, "3", "2")
+    assert combat.use_item() is None
+    assert combat.use_item() == "end_turn" and combat.player.loot == ["Nuts"]
+
+
+def test_selling_uses_the_potion_numbers(monkeypatch):
+    game = make_game(loot=["Mana potion", "Dagger"])
+    replies(monkeypatch, "3", "2")
+    assert encounters._sell_to_merchant(game) is None
+    assert encounters._sell_to_merchant(game) == ("Mana potion", 1)

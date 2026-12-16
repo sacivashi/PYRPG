@@ -751,7 +751,8 @@ class Combat:
             return None
 
         print("\nUsable items:")
-        for i, item in enumerate(available, 1):
+        slots = consumables.numbered(available)
+        for i, item in slots.items():
             count = self.player.loot.count(item)
             suffix = f" x{count}" if count > 1 else ""
             if item.lower() == "timer" and self.timer_cooldown > 0:
@@ -764,14 +765,11 @@ class Combat:
             return None
 
         try:
-            index = int(choice) - 1
-            if index < 0 or index >= len(available):
-                raise ValueError
-        except ValueError:
+            item = slots[int(choice)]
+        except (ValueError, KeyError):
             print("Invalid choice.")
             return None
 
-        item = available[index]
         key = item.lower()
 
         if key == "bomb":

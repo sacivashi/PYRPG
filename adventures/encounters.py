@@ -9,6 +9,7 @@ import random
 import re
 
 from adventures.adventures import ADVENTURES, parse_spawn, spawn_name
+from items.consumables import numbered
 from util.charisma import CHARISMA, charisma_range, odds_sway_percent
 from util.file_io import get_data, read_csv
 
@@ -485,18 +486,20 @@ def _sell_to_merchant(game):
     stack), unequipping it if the last worn copy goes. Returns (name, count), or None to stop
     selling. Paying for it is the merchant's business."""
     pd = game.player_data
-    stacks = [(name, count) for name, count in game._stacked_loot() if sell_price(game, name) > 0]
+    stacks = {name: count for name, count in game._stacked_loot() if sell_price(game, name) > 0}
     if not stacks:
         print("You have nothing (left) to sell.")
         return None
     print("\nWhat do you want to sell?")
-    for i, (name, count) in enumerate(stacks, 1):
-        print(f"  [{i}] {game._stack_label(name, count)} - {sell_price(game, name)} gold each")
-    index = _pick(input("Sell which? (0 to stop selling): "), len(stacks))
-    if index is None:
+    slots = numbered(stacks)
+    for i, name in slots.items():
+        print(f"  [{i}] {game._stack_label(name, stacks[name])} - {sell_price(game, name)} gold each")
+    answer = input("Sell which? (0 to stop selling): ").strip()
+    name = slots.get(int(answer)) if answer.isdigit() else None
+    if name is None:
         return None
 
-    name, owned = stacks[index]
+    owned = stacks[name]
     amount = 1
     if owned > 1:
         answer = input(f"How many? (1-{owned}, a = all {owned}, Enter = 1): ").strip().lower()

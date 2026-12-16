@@ -211,14 +211,14 @@ def test_identical_items_stack_in_the_loot_menu(monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda *_: "0")
     game.manage_loot()
     out = capsys.readouterr().out
-    assert "[1] Health potion (x3)" in out
-    assert "[2] Dagger [equipped]" in out
+    assert "[2] Health potion (x3)" in out
+    assert "[1] Dagger [equipped]" in out
     assert "[3]" not in out
 
 
 def test_picking_a_stack_uses_one_copy(monkeypatch):
     game = make_game(loot=["Health potion", "Dagger", "Health potion"], hp=50)
-    answer(monkeypatch, "1", "", "0")              # drink one potion, then back out
+    answer(monkeypatch, "2", "", "0")              # drink one potion, then back out
     game.manage_loot()
     assert game.player_data.loot.count("Health potion") == 1
     assert game.player_data.loot.count("Dagger") == 1

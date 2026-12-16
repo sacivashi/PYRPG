@@ -184,3 +184,19 @@ def slip_chance(luck):
 def peel_damage(max_hp):
     """min(20, max HP * 0.30) searing"""
     return min(PEEL_DAMAGE_CAP, max_hp * PEEL_DAMAGE_SHARE)
+
+
+# --- loot numbers ----------------------------------------------------------------------------------
+
+POTION_SLOTS = {"health potion": 5, "mana potion": 6}
+
+
+def numbered(names):
+    """{number: name} for a list of your items, in menu order, counting up without gaps. With enough
+    other items the Health potion is 5 and the Mana potion 6, like in the shop; with fewer they
+    come last."""
+    ordered = [name for name in names if name.lower() not in POTION_SLOTS]
+    potions = [name for name in names if name.lower() in POTION_SLOTS]
+    for name in sorted(potions, key=lambda name: POTION_SLOTS[name.lower()]):
+        ordered.insert(POTION_SLOTS[name.lower()] - 1, name)  # past the end = last
+    return dict(enumerate(ordered, 1))

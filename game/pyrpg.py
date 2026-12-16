@@ -1167,10 +1167,11 @@ class PYRPG:
                 input("\nPress Enter to continue...")
                 return
 
-            stacks = self._stacked_loot()
+            stacks = dict(self._stacked_loot())
+            slots = consumables.numbered(stacks)
             print("Inventory:")
-            for i, (item_name, count) in enumerate(stacks, 1):
-                print(f"  [{i}] {self._stack_label(item_name, count)}")
+            for i, item_name in slots.items():
+                print(f"  [{i}] {self._stack_label(item_name, stacks[item_name])}")
             if self.player_data.equipped:
                 print(f"  [u] Unequip {self.player_data.equipped}")
             print("  [0] Back")
@@ -1193,15 +1194,12 @@ class PYRPG:
                 continue
 
             try:
-                index = int(choice) - 1
-                if index < 0 or index >= len(stacks):
-                    raise ValueError
-            except ValueError:
+                item_name = slots[int(choice)]
+            except (ValueError, KeyError):
                 print("Invalid choice.")
                 input("\nPress Enter to continue...")
                 continue
 
-            item_name = stacks[index][0]
             if is_item_consumable(item_name):
                 self.use_item_outside_combat(item_name)
                 input("\nPress Enter to continue...")
@@ -1229,17 +1227,14 @@ class PYRPG:
 
     def _check_loot_stats(self, index_str):
         """Show the stat deltas for one item in loot, without equipping it"""
-        stacks = self._stacked_loot()
         try:
-            index = int(index_str) - 1
-            if index < 0 or index >= len(stacks):
-                raise ValueError
-        except ValueError:
+            item_name = consumables.numbered(dict(self._stacked_loot()))[int(index_str)]
+        except (ValueError, KeyError):
             print("Invalid item number.")
             input("\nPress Enter to continue...")
             return
 
-        self._print_item_stats(stacks[index][0])
+        self._print_item_stats(item_name)
         input("\nPress Enter to continue...")
 
     def _print_item_stats(self, item_name):
