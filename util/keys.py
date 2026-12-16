@@ -21,7 +21,8 @@ def _live():
 
 
 def read_secret(prompt=""):
-    """Like input(), but each typed character shows as a *. Backspace works; Enter finishes."""
+    """Like input(), but each typed character shows as a *. Backspace works (Ctrl+Backspace clears
+    it all), Enter finishes, and keys that type nothing are ignored."""
     if not _live():
         return input(prompt)
     sys.stdout.write(prompt)
@@ -42,7 +43,10 @@ def read_secret(prompt=""):
             if typed:
                 typed.pop()
                 sys.stdout.write("\b \b")
-        else:
+        elif char == "\x7f":  # Ctrl+Backspace: start over
+            sys.stdout.write("\b \b" * len(typed))
+            typed.clear()
+        elif char.isprintable():  # Esc, Tab, Ctrl+V... would be invisible parts of the passcode
             typed.append(char)
             sys.stdout.write("*")
         sys.stdout.flush()
