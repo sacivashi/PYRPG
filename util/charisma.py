@@ -1,5 +1,5 @@
 """Charisma: how easily you sway people. Unlike every other stat it never touches combat, encounter
-matching or level-ups. It only changes how people treat you (patch_notes/version 1.0.5.md)."""
+matching or level-ups. It only changes how people treat you (patch_notes/1.0/version 1.0.5.md)."""
 
 CHARISMA = "Charisma"
 PRICE_SWAY_CAP = 15  # percent; reached at about +-31 Charisma

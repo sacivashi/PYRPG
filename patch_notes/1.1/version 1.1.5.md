@@ -260,3 +260,6 @@ Returning to title screen.
 ```
 (same as creating adventurer before, just moved to reacting with N.)
 ```
+
+## Bug fixes:
+- Both Health & mana potions now correctly pin to your 5th & 6th inventory slots when possible.
