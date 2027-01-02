@@ -241,4 +241,4 @@ Returning to title screen.
 ```
 
 ## Bug fixes:
-- Both Health & mana potions now correctly pin to your 5th & 6th inventory slots when possible.
+- Both Health & mana potions now correctly pin to the 5th & 6th inventory slots when possible.
