@@ -252,7 +252,12 @@ def table(headers, rows, title=None):
     return "\n".join(out)
 
 
-BANNER_STYLE = "bold bright_magenta"
+# v1.1.5: the title gets a different color every time the game starts. Its own random generator,
+# so picking one never shifts the game's dice.
+BANNER_COLORS = ["bright_magenta", "bright_cyan", "bright_green", "bright_yellow", "bright_red",
+                 "bright_blue", "orange1", "deep_pink2", "spring_green1", "gold1", "medium_purple1",
+                 "turquoise2"]
+BANNER_STYLE = "bold " + __import__("random").Random().choice(BANNER_COLORS)
 SWEEP_DELAY = 0.015   # seconds per column of the banner's sweep
 SCROLL_DELAY = 0.04   # seconds per line of a scroll
 

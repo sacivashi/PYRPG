@@ -1284,5 +1284,7 @@ class PYRPG:
         print("  (auto-saved)")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # run straight from this file (e.g. VS Code's Run button): same as main.py
+    from util.display import enable
+    enable()
     PYRPG()
