@@ -3,6 +3,7 @@
 - Players now have a passcode. Players from before set one on their next visit, nothing gets wiped.
 - Continue: pick your player from a list, then one line does it all: L name loads, D name deletes, N makes a new adventurer.
 - Things are a bit more animated: the title draws itself and this list scrolls in. Press any key to skip.
+- The title shows in a different color every time you start.
 - Health and Mana potions sit on 5 and 6 in your loot too, when you have enough other items.
 
 # 1.1.4
